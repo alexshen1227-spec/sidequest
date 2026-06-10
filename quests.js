@@ -278,6 +278,99 @@ const SIDE_QUESTS = [
   q("wildcard", 1, 10, "Press Conference", "Hold a press conference about your day. Answer hard-hitting questions from imaginary journalists. \"Sources say you napped at 2pm. Care to comment?\""),
   q("wildcard", 1, 10, "Gibberish Karaoke", "Sing a song you know perfectly — but with completely improvised fake lyrics, full commitment, zero hesitation. The melody must survive. The words must not."),
   q("wildcard", 2, 15, "Cryptid Sighting", "Stage one blurry, suspiciously convincing photo of a 'cryptid' (you, a pet, a robe on a stick). The kind of photo that ends up on a forum. Make believers."),
+
+  /* ═══════════════════════ v1.1 ADDITIONS ═══════════════════════ */
+
+  /* ── athletic (v1.1) ── */
+  q("athletic", 1, 12, "Crab Soccer Shootout", "Penalty shootout in crab-walk position: five shots on a goal made of two cushions, against an imaginary keeper with a tragic backstory. Commentate in an accent of your choosing."),
+  q("athletic", 0, 8, "Elevator Music Workout", "Find the cheesiest elevator music in existence and exercise in extreme slow motion — lunges, arm circles, deep squats — like a fitness video filmed underwater. The burn is real. The dignity is not."),
+  q("athletic", 2, 20, "Sock Curling Bonspiel", "Slide rolled sock-pairs across your smoothest floor toward a target zone (a towel works). Left hand versus right hand, three ends, real scoring. Sweep the ice with a broom for authenticity."),
+  q("athletic", 1, 10, "Balance Beam Finals", "A line of tape or a long towel is your Olympic beam. Routine requirements: one turn, one balance hold, one leap, and a stuck landing with arms up. The judges have waited four years for this."),
+  q("athletic", 1, 12, "Power-Up Patrol", "Hide three power-ups (snacks or notes) around your home, then run a patrol route to collect them. Each pickup changes your movement style for the next leg: tiptoe, lunge-walk, sidestep shuffle."),
+  q("athletic", 2, 25, "The Hallway Grand Prix", "Design a racing circuit through your home with three named corners and a straightaway. Time trials in three conditions: walking lap, fast lap, and wet conditions (socks). Podium ceremony with hummed anthem."),
+  q("athletic", 3, 35, "Boss Rush", "Three boss fights, back to back: the Pillow Titan (50 strikes), the Stair Dragon (8 climbs), and the Laundry Hydra (full basket carried at arm's length to its lair). Defeat all three. Victory screech optional."),
+  q("athletic", 2, 15, "Tabata, But Make It Theater", "Eight rounds of 20 seconds on, 10 seconds off — but every round is a different dramatic role: boxer in the 12th round, knight mid-battle, drummer at the finale. Full commitment, zero irony."),
+
+  /* ── home (v1.1) ── */
+  q("home", 0, 12, "The Junk Mail Tribunal", "Gather every paper pile, flyer, and mystery envelope. Each item gets a five-second trial: keep, file, or dramatic dismissal into recycling. Justice is swift and the gavel is your hand."),
+  q("home", 1, 15, "Switch Detective", "Find out what every mystery switch, unlabeled button, and forgotten remote in your home actually does. Test them all. Label the truly cursed ones with tape. Close the case."),
+  q("home", 1, 15, "Expiry Date Speedrun", "Pantry audit, timed: 15 minutes to find every expired item. Announce each find like a game-show prize reveal. \"A mustard from THREE ADMINISTRATIONS AGO!\" Toss or compost the losers."),
+  q("home", 0, 10, "The Welcome Mat Reset", "Make your home's entrance genuinely pleasant: shoes paired, surfaces cleared, one nice thing added. The first three seconds of arriving home should feel like a greeting, not an ambush."),
+  q("home", 2, 30, "Ambience Engineer", "Design three lighting scenes for one room using lamps, angles, and whatever bulbs you have: bright work mode, warm evening mode, full cozy cave. Name each scene. Test all three tonight."),
+  q("home", 1, 15, "The Soundtrack of Rooms", "Assign every room an official genre and theme song — kitchen jazz, bathroom arena rock, hallway spy thriller. Test each by entering the room humming it. Post the official chart on the fridge."),
+  q("home", 2, 20, "Guest Mode Walkthrough", "Enter your home like a first-time guest: notice everything for ten minutes — the smells, the piles, the weird corner. Fix the three things that made imaginary-you raise an eyebrow."),
+  q("home", 0, 10, "Charging Station Zen Garden", "Build one beautiful, permanent charging spot: cables routed, devices angled like bonsai, a coaster for the phone. End cable chaos in one square foot of the world. Breathe."),
+
+  /* ── social (v1.1) ── */
+  q("social", 1, 15, "Voice Memo Postcard", "Record a rambling two-minute voice memo for a friend like it's a postcard from your day: the weather, one observation, a dramatic reading of something nearby. Send it without re-recording. Raw cuts only."),
+  q("social", 1, 10, "The Time Zone Heist", "Find the friend living furthest from your schedule and time a good-morning message to land at THEIR sunrise. Breakfast spoilers from the future. \"It's Tuesday here. Brace yourself.\""),
+  q("social", 2, 20, "Sibling Press Junket", "Interview a sibling, cousin, or oldest friend about YOU: their first impression, their most chaotic memory of you, the thing they'd never tell you (they will). Take notes for the biography."),
+  q("social", 1, 15, "The Tiny Book Club", "Send one friend a single short thing to read or watch — under ten minutes — and schedule a ten-minute call to discuss it like a full book club. Beverages optional, strong opinions mandatory."),
+  q("social", 0, 10, "Birthday Radar Sweep", "Check whose birthdays land in the next month and set three reminders with gift or message ideas attached. Become the friend who \"always remembers.\" It was radar all along."),
+  q("social", 1, 15, "Local Legend Nomination", "Positive gossip only: tell someone about a third person's greatness behind their back. Start a rumor that someone is excellent. It always gets back to them — that's the point."),
+  q("social", 2, 15, "The Tiny Apology Tour", "Send one small, overdue \"my bad\" — the unanswered message, the forgotten RSVP, the borrowed thing still on your shelf. One text, zero excuses, instant lightness."),
+  q("social", 3, 25, "Operation Snack Drop", "Coordinate a same-day snack trade with a friend nearby: you drop theirs, they drop yours, no contact, full spy protocol. Codenames required. Compare hauls over text afterward."),
+
+  /* ── brain (v1.1) ── */
+  q("brain", 1, 15, "Atlas Roulette", "Open a map app, zoom to a country you know nothing about, and explore for 15 minutes: cities, weird borders, street view of a random town. Pick one place you'd genuinely visit and learn its hello."),
+  q("brain", 1, 15, "Explain It Like I'm Five", "Pick something you THINK you understand — inflation, wifi, why planes stay up — and explain it out loud in genuinely simple words. Where you stumble is where you search. Repeat until smooth."),
+  q("brain", 2, 20, "Devil's Advocate, Esq.", "Take an opinion you hold firmly and spend 20 minutes building the best possible case AGAINST it. Steelman, not strawman — you're being paid (in XP) to win this argument. Report if you moved even 2%."),
+  q("brain", 1, 15, "The Unsolved Files", "Read about one unsolved mystery — a cipher, a heist, a disappearance, a math problem with a bounty. Form your own theory and present it to the room like a detective at the big reveal."),
+  q("brain", 0, 10, "Acronym Autopsy", "Find out what five acronyms you use actually stand for: laser, GIF, snafu, wifi (trick question). At least one will betray everything you believed. Spread the knowledge aggressively."),
+  q("brain", 2, 20, "Mnemonic Empire", "Invent personal mnemonics for three things you always forget — which way the key turns, that password pattern, left versus right speaker. Field-test all three today. Build the empire one memory at a time."),
+  q("brain", 1, 15, "Reverse Engineer the Chorus", "Take a song you love and figure out WHY it works: where the hook lands, what repeats, when the drums drop out. Three listens, engineer's ears. You'll never hear it the same way — that's the price of knowledge."),
+  q("brain", 2, 25, "The Paper Clip Index", "Pick one ordinary object — paper clip, zipper, traffic cone — and trace its origin story: who invented it, what came before, one wild fact. Objects are frozen history. Thaw one out."),
+
+  /* ── creative (v1.1) ── */
+  q("creative", 0, 10, "Blind Contour Gallery", "Draw three objects without looking at the paper even once — eyes locked on the subject, pen never lifting. Frame the least cursed result. Title it like it belongs in a biennale."),
+  q("creative", 1, 15, "Foley Artist Audition", "Recreate the sound effects for a one-minute movie scene using only household objects: footsteps, doors, weather, a sword fight (kitchen utensils). Record it. You will never hear films the same way again."),
+  q("creative", 1, 20, "The Tiny Zine", "Fold one sheet of paper into an eight-page mini-zine and fill it: a field guide, a comic, a manifesto about snacks. Limited edition of one. Leave it somewhere for a future reader to discover."),
+  q("creative", 2, 20, "The Flipbook", "Make a flipbook in the corner of a notepad — a bouncing ball, a tiny rocket launch, a stick figure's entire character arc. Minimum 20 frames. Premiere it to an audience of at least one."),
+  q("creative", 2, 25, "Pop Star Origin Story", "Your debut album drops today. Decide your genre and stage name, style an outfit, shoot the album cover, write the ten-track tracklist. Track 7 is always the emotional one. The deluxe edition has two bonus tracks."),
+  q("creative", 1, 15, "Exquisite Corpse, Solo", "Fold paper into three sections and draw a creature in three blind passes — head, torso, legs — hiding each section before drawing the next. Unfold. Behold. Grant it citizenship and a name."),
+  q("creative", 0, 10, "The Five-Line Villain", "Invent a villain based on the most annoying object in your home. Name, origin story, powers, weakness, and the hero who opposes them. The blender has waited long enough for its lore."),
+  q("creative", 2, 20, "Stop-Motion Minute", "Shoot a tiny stop-motion clip on your phone: a snack assembling itself, shoes walking on their own, a pen uncapping dramatically. Twenty-plus photos, any free app. Premiere with a hummed score."),
+
+  /* ── outdoors (v1.1) ── */
+  q("outdoors", 1, 15, "The Five-Sense Walk", "Walk for 15 minutes collecting one standout per sense: best sight, best sound, best smell, best texture, and — safely — best taste (fresh air and gum count). Log the winners like a field scientist."),
+  q("outdoors", 2, 25, "Micro-Safari", "Pick one square meter of grass, dirt, or park and study it for 15 minutes like a field biologist. Count the species. Name the residents. File a report on the local drama — there is always drama."),
+  q("outdoors", 0, 10, "Nature's Podium", "Ten minutes to find the most impressive leaf, the smoothest stone, and the weirdest stick. Hold a podium ceremony. Photograph the medalists. Return the athletes to the wild."),
+  q("outdoors", 1, 15, "Alphabet Street Hunt", "Walk and find things starting with A through J, in order — antenna, bicycle, cone, doorbell... Letters must be found in sequence, no skipping. K through Z is for legends."),
+  q("outdoors", 0, 10, "Weather Reporter, Live", "Step outside and deliver a 60-second live weather report to camera or an imaginary studio: current conditions, an invented but confident five-day forecast, a tragic anecdote about wind. Back to you in the studio."),
+  q("outdoors", 1, 20, "The Desire Path Detective", "Find a desire path — the dirt shortcut worn by a thousand feet where the sidewalk should have been. Walk it. Salute the silent rebellion. Find two more. Humanity always votes with its shoes."),
+  q("outdoors", 2, 30, "High Ground Survey", "Reach the highest publicly accessible point within 20 minutes — a hill, a parking deck, a footbridge — and survey your domain. Name three things you've never noticed from ground level."),
+  q("outdoors", 1, 15, "Crosswalk Concerto", "Walk somewhere with no headphones and treat the city as the album: traffic rhythm, crosswalk beeps, snippets of conversation, birds on a wire. Find the chorus. Hum along quietly like a connoisseur."),
+
+  /* ── kitchen (v1.1) ── */
+  q("kitchen", 1, 20, "The Condiment Tasting Lab", "Line up every sauce and condiment you own. Taste each on a neutral cracker, rank the top five with sommelier notes, and banish any imposters past their prime. The fridge door deserves a meritocracy."),
+  q("kitchen", 2, 30, "The Remix Recipe", "Take a dish you cook on autopilot and change exactly three things — one spice, one technique, one topping. Taste against your memory of the original. If the remix wins, it IS the recipe now."),
+  q("kitchen", 1, 15, "Kitchen Science Hour", "Run one edible experiment: does salted water actually boil faster? Microwave versus stovetop reheat — taste difference or myth? Settle a kitchen legend with a controlled trial and publish your findings to the household."),
+  q("kitchen", 2, 35, "Cinema Plate", "Recreate a dish from a movie or show — the ratatouille, that perfect sandwich, the soup someone cried into. Watch the scene once for research, then cook your tribute. Plate it like the props department."),
+  q("kitchen", 1, 25, "The Copycat Counter", "Reverse-engineer a fast-food or café item you love: the sauce, the seasoning, the assembly order. Get to 80% accuracy and calculate your savings per unit, smugly, on the back of a receipt."),
+  q("kitchen", 0, 10, "Chopstick Boss Mode", "Eat your next snack or meal entirely with chopsticks — popcorn, salad, cereal if you dare. Every drop costs one push-up of shame. Your dexterity skill tree thanks you."),
+  q("kitchen", 1, 15, "The Official Taste Bracket", "Run a four-way bracket tournament in one food category you own: chips versus chips, tea versus tea, apple versus apple. Blind taste if possible. Crown the champion with a trophy doodled on its packaging."),
+  q("kitchen", 2, 25, "Stock Market", "Save-the-scraps mission: simmer a quick stock from veggie ends, herb stems, and that sad celery — or start a freezer scrap bag for future broth. Liquid gold from garbage. The pun was free."),
+  q("kitchen", 0, 15, "Breakfast Ambassador", "Make a breakfast food from a country you've never visited — even a humble approximation counts. Eat it while learning three facts about how breakfast works there. Diplomatic immunity for any failures."),
+
+  /* ── chill (v1.1) ── */
+  q("chill", 0, 10, "Rain Sounds & Real Rain", "Find the best ambient sound for right now — rain, fireplace, café murmur — and do precisely nothing productive inside it for ten minutes. If real weather is available, use the original soundtrack."),
+  q("chill", 0, 10, "Hot Drink, Cold Air", "Make a warm drink and take it somewhere slightly too cold: balcony, doorstep, open window. The contrast is the entire point. Stay until the cup is done. Return as a philosopher."),
+  q("chill", 1, 20, "Analog Game, Solo", "Play a physical game alone: real-cards solitaire, dice games, chess against yourself (switch chairs, take both sides seriously). Shuffling cards is ASMR your ancestors prescribed."),
+  q("chill", 0, 5, "The 4-7-8 Nightcap", "Breathe in for 4, hold for 7, out for 8 — eight slow cycles. The long exhale is the brake pedal. Park the day somewhere safe and walk away from the vehicle."),
+  q("chill", 1, 15, "Slow Looking", "Pick one artwork — online or on your wall — and look at it for ten full minutes. Timer on. Museums say most people give art eight seconds. Find out what minute nine reveals."),
+  q("chill", 1, 10, "The Unsent Letter", "Write a short thank-you letter to someone from your past you'll probably never send — a teacher, an old friend, a stranger who helped once. The writing is the gift. Sending is extra credit."),
+  q("chill", 2, 20, "Airplane Mode Staycation", "Phone in airplane mode for 20 minutes — but you can still use it. Offline things only: notes, old photos, that game with no wifi. Relearn what the rectangle does without the internet attached."),
+  q("chill", 0, 10, "Stretch Your Eyes", "Ten minutes of long-distance gazing: find a window, focus on the farthest thing you can see, then middle distance, then near. Repeat slowly. Screen-strained eyes get a spa day too. Blink like you mean it."),
+
+  /* ── wildcard (v1.1) ── */
+  q("wildcard", 1, 15, "The Understudy", "Pick a household object and become its understudy: study its role (doorstop, remote, decorative bowl), shadow it, then perform its job for ten minutes while it rests. Method acting is encouraged."),
+  q("wildcard", 2, 20, "The Parallel Universe Journal", "Write a diary entry from the universe where one small thing went differently — you kept the trombone lessons, you moved to that city. One page minimum. Read it aloud as that version of you."),
+  q("wildcard", 1, 10, "Sports Commentary: Mundane Edition", "Provide live, escalating sports commentary for something extremely boring: water boiling, laundry spinning, a houseplant photosynthesizing. The finale should be DEAFENING."),
+  q("wildcard", 0, 5, "The Villain Monologue", "Deliver a full villain monologue about a petty inconvenience you've recently suffered. Slow clap, window stare, \"you see, the dishwasher and I are not so different.\" Lightning optional."),
+  q("wildcard", 2, 25, "Flat-Pack Theatre", "Write and perform a one-act play where every character is a piece of your furniture. The couch has secrets. The lamp knows too much. The bookshelf saw everything. Run time: five minutes."),
+  q("wildcard", 1, 15, "The Prophecy", "Write three predictions for next month, phrased as ancient prophecy: \"when the third parcel arrives...\" Seal them somewhere safe and set a reminder to score your powers. The oracle business is competitive."),
+  q("wildcard", 2, 15, "Laugh Track Life", "Add your own sitcom sound effects to the next 15 minutes of household life: canned laughter (performed by you), dramatic gasps, applause when anyone enters a room. Tonight's studio audience is ELECTRIC."),
+  q("wildcard", 1, 10, "Customer Service for Objects", "Open a complaints hotline for your possessions. Interview three objects about their working conditions (voice them yourself). Log the tickets. Resolve at least one grievance — the squeaky door gets its oil."),
 ];
 
 const LONG_QUESTS = [
@@ -342,4 +435,42 @@ const LONG_QUESTS = [
   q("wildcard", 3, 150, "Time Capsule Box", "Build a proper time capsule: artifacts, letters, predictions, today's snack wrapper. Seal it ceremonially. Hide it. Calendar reminder: one year."),
   q("wildcard", 3, 180, "Quest Architect", "Design a full scavenger hunt with clues for someone else — riddles, locations, a prize at the end. Deploy it and observe your handiwork from a smug distance."),
   q("wildcard", 2, 300, "24-Frame Day", "Document this entire day in exactly 24 photographs — no more, no less. Choose each frame like film is expensive. Tonight, assemble the mini album and title it."),
+
+  /* ═══════════════════════ v1.1 ADDITIONS ═══════════════════════ */
+
+  /* Athletic */
+  q("athletic", 3, 150, "Skill Tree: Unlock One", "Pick a physical skill you can't do — a cartwheel, a dance combo, a crow pose, the first kickflip motion — and grind honest attempts across the day until you land ONE clean rep. Film the unlock. It's canon now."),
+  q("athletic", 2, 120, "Park Circuit Royale", "Turn a park into your private gym: five stations — bench step-ups, path strides, shadow boxing under a tree, curb balance beam, grand finale sprint — three full rounds. Nod respectfully to confused dog walkers between sets."),
+
+  /* Home */
+  q("home", 3, 200, "The Library of You", "Reorganize ALL your books, games, and media into a system worthy of a small librarian: sections, a featured shelf, a to-read display. Issue yourself a library card. Late fees apply to lent items never returned (you know the ones)."),
+  q("home", 2, 150, "The Five-Fix Crusade", "Fix five tiny broken things that have quietly annoyed you for months: the loose handle, the dead bulb, the squeaky hinge, the drawer that sticks, the picture that hangs crooked. Each repair takes minutes. The peace lasts years."),
+
+  /* Social */
+  q("social", 2, 120, "The Group Time Capsule", "Rally the group chat: everyone contributes one photo, one prediction, and one current obsession. Compile it all into a document or album, timestamp it, and schedule the grand reopening for exactly one year from today."),
+  q("social", 2, 150, "Skill Swap Summit", "Trade skills with a friend for an afternoon: you teach them something for an hour, they teach you something back — juggling for chess openings, an omelette for a song on guitar. Two humans leave with +1 skill each."),
+
+  /* Brain */
+  q("brain", 3, 180, "Chess Bootcamp", "Learn three real chess openings and the principles behind them, then play at least three games against an app or online. Lose gloriously. Understand exactly WHY you lost. That understanding is the win."),
+  q("brain", 2, 150, "The Rabbit Hole Cartographer", "Start at one Wikipedia article and follow pure curiosity for two hours, charting your path as you go. Finish with a hand-drawn map of the expedition and your three best discoveries, presented to whoever is nearest."),
+
+  /* Creative */
+  q("creative", 3, 200, "The Cardboard Masterwork", "Build something genuinely impressive from cardboard: a castle, an arcade cabinet, a wearable suit of armor. Hot glue and hubris. Wear or display the result prominently. Accept all compliments without explanation."),
+  q("creative", 2, 150, "Cover Album Afternoon", "Record lo-fi covers of three songs you love using only what you have: voice, claps, a glass of water, a free app. Mix them, name the EP, design the cover art. Drop it on one (1) trusted listener."),
+
+  /* Outdoors */
+  q("outdoors", 3, 240, "The Transect Walk", "Draw a perfectly straight line on a map through your area, then follow it on foot as faithfully as legally possible for two hours. The line decides what you discover. The line is wise. Trust the line."),
+  q("outdoors", 2, 120, "Operation Green Thumb", "Spend the day starting a tiny garden: herbs on a windowsill, a planter box, three hopeful pots. Soil under your fingernails by sunset, basil on your pasta by next month."),
+
+  /* Kitchen */
+  q("kitchen", 3, 200, "The Soup of Legend", "Make a proper soup or stew from scratch — the kind that simmers for hours and makes the whole home smell like a grandmother's blessing. Fresh bread on the side is not optional. Leftovers become tomorrow's treasure."),
+  q("kitchen", 2, 150, "Dumpling Assembly Line", "Make dumplings, gyoza, pierogi, or empanadas from scratch: the filling, the folding, the meditative assembly line. Freeze a reserve batch. Future-you opens the freezer one bad Tuesday and weeps with gratitude."),
+
+  /* Chill */
+  q("chill", 3, 240, "The Slow Morning Masterclass", "Engineer the perfect slow morning into afternoon: no alarms, a real breakfast, a long walk, a nap with intent, zero productivity. Doing nothing all day ON PURPOSE is an advanced skill. Today you train it."),
+  q("chill", 3, 180, "The Nap Industrial Complex", "Engineer the perfect nap: blackout conditions, the 20-or-90-minute science, the pre-nap coffee experiment (caffeine nap — look it up), the post-nap walk. Treat sleep like a sommelier treats wine. Publish findings."),
+
+  /* Wildcard */
+  q("wildcard", 4, 300, "The Dice Run Your Day", "Write six options each for: morning activity, lunch, afternoon mission, dinner, evening event. Roll a die for every slot and live the results all day. You are no longer the driver. You are merely the vessel."),
+  q("wildcard", 3, 180, "Festival of One", "Invent a holiday, today: name it, decree its three traditions, prepare its official snack, perform its ceremony at sundown. Add it to your calendar as annually recurring. It's real now. Happy [Your Festival] to all who celebrate."),
 ];

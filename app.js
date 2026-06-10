@@ -101,6 +101,44 @@ const ROLL_QUIPS = [
   "✨ LEGENDARY! The stars align! ✨",
 ];
 
+const APP_VERSION = "1.1.0";
+const WHATS_NEW = [
+  ["🎁", "90 brand-new quests", "Every category got fresh side quests AND long quests."],
+  ["🌀", "Twists", "Spice up an active quest with a random modifier for +25% XP."],
+  ["📲", "Install on your phone", "Add to home screen — full-screen app, works offline, auto-updates."],
+  ["🛟", "Safer saves", "Automatic backup copy, storage protection, and copy/paste save transfer."],
+  ["📣", "Share victories", "Brag button on the completion screen."],
+  ["🏅", "4 new achievements", "Including one for surviving a twist."],
+  ["✨", "UI glow-up", "Aurora background, shimmering XP bars, rarity accents, hot-streak flame."],
+];
+
+const TWISTS = [
+  "Do it while humming a theme song you compose on the spot.",
+  "Non-dominant hand leads wherever physically possible.",
+  "Narrate everything you do in third person.",
+  "A dramatic accent must be maintained throughout.",
+  "Finish in 75% of the estimated time. The clock is watching.",
+  "No talking — communicate only in gestures and meaningful looks.",
+  "Your harshest rival is watching. Impress them.",
+  "Alternate every two minutes: theatrical slowness, then blinding speed.",
+  "Invent a catchphrase and use it at least three times.",
+  "You're being filmed for a documentary. Glance at the camera occasionally.",
+  "Soundtrack required — play music that completely mismatches the task.",
+  "Award yourself style points out loud as you go.",
+  "Stay on your toes (literally) whenever you're standing.",
+  "Thank every object you use. Sincerely.",
+  "Do a victory spin after each sub-step.",
+  "You have amnesia about why you started. Rediscover the quest as you go.",
+  "An imaginary apprentice shadows you — teach them as you work.",
+  "Speak only in questions whenever you speak.",
+  "Gravity is 10% stronger today. Move accordingly.",
+  "The floor is wired with sound sensors. Move silently or be detected.",
+  "Hold a one-sided phone call about the quest while doing it.",
+  "Provide your own sound effects, by mouth, for every action.",
+  "End with a formal bow to the room, no matter what happened.",
+  "Your shadow is your coach. Check in with it for feedback twice.",
+];
+
 /* ───────────────────────── quest database ───────────────────────── */
 function buildDb(list, prefix, isLong) {
   const seen = new Set();
@@ -121,14 +159,19 @@ let memStore = null; // fallback when localStorage unavailable
 function defaults() {
   return {
     v: 1,
+    lastVersion: null,   // last APP_VERSION seen — drives the "what's new" modal
     settings: { theme: "dark", sound: true, motion: "auto" },
     filters: { cats: [...CAT_KEYS], mode: "side" },
     player: {
       xp: 0,
-      completions: [],   // {id,title,cat,rarity,mode,mins,secs,xp,ts,daily}
+      completions: [],   // {id,title,cat,rarity,mode,mins,secs,xp,ts,daily,twisted}
       abandoned: 0,
       rerolls: 0,
       totalRolls: 0,
+      shares: 0,
+      backups: 0,
+      lastBackupAt: null,
+      lastBackupNag: 0,
       streak: { count: 0, last: null, best: 0 },
       achievements: {},  // id -> ts
       customs: [],       // {id,title,desc,cat,rarity,mins,long}
@@ -137,21 +180,44 @@ function defaults() {
       lastSeen: [],      // recently rolled quest ids
       dailyDone: {},     // 'YYYY-MM-DD' -> true
     },
-    active: null, // {qid,title,desc,cat,rarity,mins,mode,xp,isDaily,dailyFor,custom,startedAt}
+    active: null, // {qid,title,desc,cat,rarity,mins,mode,xp,isDaily,dailyFor,custom,startedAt,twist}
   };
 }
 
-function loadState() {
+const BAK_KEY = "sidequest.save.v1.bak";
+let isFreshInstall = true;
+let recoveredFromBackup = false;
+
+// main save first; if it's missing or corrupted, fall back to the rolling backup
+function readSaveData() {
   let raw = null;
   try { raw = localStorage.getItem(SAVE_KEY); }
   catch (e) { raw = memStore; }
-  const base = defaults();
-  if (!raw) return base;
+  if (raw) {
+    try {
+      const d = JSON.parse(raw);
+      if (d && d.v === 1) return d;
+    } catch (e) { /* corrupted — try the backup */ }
+  }
   try {
-    const data = JSON.parse(raw);
-    if (!data || data.v !== 1) return base;
+    const bak = localStorage.getItem(BAK_KEY);
+    if (bak) {
+      const d = JSON.parse(bak);
+      if (d && d.v === 1) { recoveredFromBackup = true; return d; }
+    }
+  } catch (e) { /* no luck */ }
+  return null;
+}
+
+function loadState() {
+  const base = defaults();
+  const data = readSaveData();
+  if (!data) return base;
+  isFreshInstall = false;
+  try {
     // defensive merge
     const st = base;
+    st.lastVersion = typeof data.lastVersion === "string" ? data.lastVersion : null;
     Object.assign(st.settings, data.settings || {});
     if (Array.isArray(data.filters?.cats)) st.filters.cats = data.filters.cats.filter((c) => CAT_KEYS.includes(c));
     if (st.filters.cats.length === 0) st.filters.cats = [...CAT_KEYS];
@@ -162,6 +228,10 @@ function loadState() {
     st.player.abandoned = Number(p.abandoned) || 0;
     st.player.rerolls = Number(p.rerolls) || 0;
     st.player.totalRolls = Number(p.totalRolls) || 0;
+    st.player.shares = Number(p.shares) || 0;
+    st.player.backups = Number(p.backups) || 0;
+    st.player.lastBackupAt = p.lastBackupAt || null;
+    st.player.lastBackupNag = Number(p.lastBackupNag) || 0;
     Object.assign(st.player.streak, p.streak || {});
     st.player.achievements = p.achievements || {};
     st.player.customs = Array.isArray(p.customs) ? p.customs : [];
@@ -304,6 +374,10 @@ const ACHIEVEMENTS = [
   { id: "level-10",       icon: "💫", name: "Double Digits",      desc: "Reach level 10",                            test: (c) => c.level >= 10 },
   { id: "marathon-day",   icon: "🌞", name: "Marathon Day",       desc: "Complete 5 quests in a single day",         test: (c) => c.maxDay >= 5 },
   { id: "comeback",       icon: "🌱", name: "The Comeback",       desc: "Return to questing after 7+ days away",     test: (c) => c.comeback },
+  { id: "plot-twist",     icon: "🌀", name: "Plot Twist",         desc: "Complete a twisted quest",                  test: (c) => c.twisted >= 1 },
+  { id: "twist-5",        icon: "🌪️", name: "Chaos Theory",       desc: "Complete 5 twisted quests",                 test: (c) => c.twisted >= 5 },
+  { id: "backup-1",       icon: "🛟", name: "Save Scummer",       desc: "Back up your save (Settings → Export)",     test: (c) => c.backups >= 1 },
+  { id: "share-1",        icon: "📣", name: "Town Crier",         desc: "Share a quest victory",                     test: (c) => c.shares >= 1 },
 ];
 
 function achievementCtx() {
@@ -339,6 +413,9 @@ function achievementCtx() {
     abandoned: p.abandoned,
     customsMade: p.customsMade,
     level: levelInfo(p.xp).lvl,
+    twisted: comps.filter((c) => c.twisted).length,
+    shares: p.shares || 0,
+    backups: p.backups || 0,
   };
 }
 
@@ -401,6 +478,12 @@ function sReveal(r) {
 const sComplete = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, "triangle", 0.1, i * 0.07));
 const sAchieve = () => [880, 1175].forEach((f, i) => tone(f, 0.18, "sine", 0.08, i * 0.1));
 const sLevelUp = () => [523, 659, 784, 988, 1319].forEach((f, i) => tone(f, 0.2, "triangle", 0.1, i * 0.09));
+const sTwist = () => [440, 587, 740, 587].forEach((f, i) => tone(f, 0.1, "sine", 0.07, i * 0.055));
+
+/* haptics — a tiny rumble on phones, skipped under reduced motion */
+function buzz(pattern) {
+  try { if (navigator.vibrate && !reducedMotion()) navigator.vibrate(pattern); } catch (e) { /* shrug */ }
+}
 
 /* ───────────────────────── motion / theme ───────────────────────── */
 const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -511,6 +594,7 @@ function renderHeader() {
   const el = $("#hdr-streak");
   el.textContent = `🔥 ${streak}`;
   el.classList.toggle("cold", streak === 0);
+  el.classList.toggle("hot", streak > 0 && state.player.streak.last === dateStr());
   el.title = streak ? `${streak}-day streak — complete a quest daily to keep it alive` : "Complete a quest today to start a streak";
   $("#hdr-xpline").style.transform = `scaleX(${Math.min(1, li.into / li.need)})`;
 }
@@ -541,6 +625,10 @@ function renderHome() {
   // active quest takes over the whole home view
   if (state.active) {
     const a = state.active;
+    const worth = Math.round(a.xp * (a.twist ? 1.25 : 1));
+    const twistHtml = a.twist
+      ? `<div class="twist-box"><span class="tw-ico">🌀</span><div><b>TWISTED · +25% XP</b><span>${esc(a.twist)}</span></div></div>`
+      : `<button class="btn-twist" id="btn-twist" title="A random twist gets added to this quest — no take-backs">🌀 Add a Twist <span>+25% XP</span></button>`;
     v.innerHTML = `
       <div class="roll-stage">
         <div class="quest-card r${a.rarity}">
@@ -552,7 +640,8 @@ function renderHome() {
           <h2 class="qc-title">${esc(a.title)}</h2>
           <p class="qc-desc">${esc(a.desc)}</p>
           <div class="timer" id="timer">0:00</div>
-          <div class="timer-sub">estimate ${fmtMins(a.mins)} · worth <b>${a.xp.toLocaleString()} XP</b></div>
+          <div class="timer-sub">estimate ${fmtMins(a.mins)} · worth <b>${worth.toLocaleString()} XP</b>${a.twist ? ` <span class="tw-mult">🌀 ×1.25</span>` : ""}</div>
+          ${twistHtml}
           <div class="qc-actions">
             <button class="btn good grow" id="btn-complete">✓ Complete Quest</button>
             <button class="btn danger-ghost" id="btn-abandon">Abandon</button>
@@ -561,6 +650,7 @@ function renderHome() {
       </div>`;
     $("#btn-complete").addEventListener("click", completeActive);
     $("#btn-abandon").addEventListener("click", confirmAbandon);
+    $("#btn-twist")?.addEventListener("click", addTwist);
     tickTimer();
     return;
   }
@@ -713,6 +803,7 @@ function doRoll() {
     renderHome();
     checkAchievements();
     sReveal(q.rarity);
+    buzz(q.rarity >= 3 ? [14, 70, 24] : 10);
     if (q.rarity === 4) confetti.burst(120, ["#fbbf24", "#fde68a", "#f59e0b", "#fff7ed"]);
     else if (q.rarity === 3) confetti.burst(50, ["#b07aff", "#7c5cff", "#e9d5ff"]);
   };
@@ -765,16 +856,18 @@ function completeActive() {
   if (!a) return;
   const now = new Date();
   const prevLevel = levelInfo(state.player.xp).lvl;
+  const gained = Math.round(a.xp * (a.twist ? 1.25 : 1));
 
   state.player.completions.push({
     id: a.qid, title: a.title, cat: a.cat, rarity: a.rarity,
     mode: a.mode, mins: a.mins,
     secs: Math.round((Date.now() - a.startedAt) / 1000),
-    xp: a.xp, ts: Date.now(), daily: !!a.isDaily,
+    xp: gained, ts: Date.now(), daily: !!a.isDaily, twisted: !!a.twist,
   });
   bumpStreak(now);
-  state.player.xp += a.xp;
+  state.player.xp += gained;
   if (a.isDaily && a.dailyFor) state.player.dailyDone[a.dailyFor] = true;
+  const shareInfo = { title: a.title, rarity: a.rarity, gained, twisted: !!a.twist };
   state.active = null;
   save();
 
@@ -785,6 +878,7 @@ function completeActive() {
   renderHeader();
   renderHome();
   sComplete();
+  buzz([12, 50, 12]);
   if (leveledUp) { sLevelUp(); confetti.burst(140); }
   else confetti.burst(70, [RARITY_COLORS[a.rarity], "#7c5cff", "#21c2ff"]);
 
@@ -808,15 +902,54 @@ function completeActive() {
   openModal(`
     <div class="cm-center">
       <div class="cm-glyph">${glyphs[a.rarity]}</div>
-      <div class="cm-xp">+${a.xp.toLocaleString()} XP</div>
+      <div class="cm-xp">+${gained.toLocaleString()} XP</div>
+      ${a.twist ? `<div class="cm-twist">🌀 Twist honored — includes +${(gained - a.xp).toLocaleString()} bonus XP</div>` : ""}
       <div class="cm-quip">${quip}</div>
     </div>
     ${levelBlock}
     ${achBlocks}
     <div class="m-actions">
+      <button class="btn" id="cm-share">📣 Share</button>
       <button class="btn primary grow" id="cm-ok">Onward</button>
     </div>`);
   $("#cm-ok").addEventListener("click", closeModal);
+  $("#cm-share").addEventListener("click", () => shareVictory(shareInfo));
+}
+
+/* ── twists ── */
+function addTwist() {
+  const a = state.active;
+  if (!a || a.twist) return;
+  a.twist = TWISTS[Math.floor(Math.random() * TWISTS.length)];
+  save();
+  sTwist();
+  buzz(14);
+  renderHome();
+  showToast("🌀 The twist is binding. +25% XP on completion.");
+}
+
+/* ── sharing ── */
+async function shareVictory(d) {
+  const li = levelInfo(state.player.xp);
+  const text = `🎲 SideQuest complete: "${d.title}" (${RARITY[d.rarity].name}${d.twisted ? " + twist 🌀" : ""}) +${d.gained.toLocaleString()} XP — Level ${li.lvl} ${titleFor(li.lvl)}, ${state.player.completions.length} quests down.`;
+  let shared = false;
+  if (navigator.share) {
+    try { await navigator.share({ text }); shared = true; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  if (!shared) {
+    if (await copyTextToClipboard(text)) {
+      showToast("📋 Copied — paste your glory anywhere");
+      shared = true;
+    } else {
+      showToast("Sharing isn't available in this browser");
+    }
+  }
+  if (shared) {
+    state.player.shares++;
+    save();
+    checkAchievements();
+  }
 }
 
 function confirmAbandon() {
@@ -1011,6 +1144,22 @@ function renderSettings() {
     </div>
 
     <div class="settings-group">
+      <details class="install-guide">
+        <summary>
+          <div class="info"><div class="t">📲 Install on your phone</div><div class="d">Home-screen app · works offline · auto-updates</div></div>
+          <span class="chev">▾</span>
+        </summary>
+        <div class="ig-body">
+          <b>iPhone / iPad</b>
+          <ol><li>Open this page in <b>Safari</b></li><li>Tap the <b>Share</b> button</li><li>Tap <b>Add to Home Screen</b></li></ol>
+          <b>Android</b>
+          <ol><li>Open this page in <b>Chrome</b></li><li>Menu <b>⋮</b> → <b>Add to Home screen</b> (or tap the install prompt)</li></ol>
+          <div class="ig-note">Once installed it opens full-screen like a real app, works with no internet, and picks up new versions automatically whenever you're online.</div>
+        </div>
+      </details>
+    </div>
+
+    <div class="settings-group">
       <div class="srow">
         <div class="info"><div class="t">Export save</div><div class="d">Download progress as a file</div></div>
         <button class="btn small" id="btn-export">Export</button>
@@ -1020,6 +1169,17 @@ function renderSettings() {
         <button class="btn small" id="btn-import">Import</button>
         <input type="file" id="file-import" accept=".json,application/json" style="display:none">
       </div>
+      <div class="srow">
+        <div class="info"><div class="t">Copy save</div><div class="d">Copy progress as text — handy on phones</div></div>
+        <button class="btn small" id="btn-copysave">Copy</button>
+      </div>
+      <div class="srow">
+        <div class="info"><div class="t">Paste save</div><div class="d">Restore from copied save text</div></div>
+        <button class="btn small" id="btn-pastesave">Paste</button>
+      </div>
+      <div class="srow">
+        <div class="info"><div class="t">Storage</div><div class="d" id="storage-status">Checking…</div></div>
+      </div>
       <div class="srow danger">
         <div class="info"><div class="t">Reset everything</div><div class="d">Erase all progress and settings</div></div>
         <button class="btn small danger-ghost" id="btn-reset">Reset</button>
@@ -1028,10 +1188,11 @@ function renderSettings() {
 
     <div class="settings-group">
       <div class="about-box">
-        <b>SideQuest v1.0</b> — boredom's natural predator.<br>
+        <b>SideQuest v${APP_VERSION}</b> — boredom's natural predator.<br>
         ${(DB_SIDE.length + DB_LONG.length).toLocaleString()} quests built in (${DB_SIDE.length} side · ${DB_LONG.length} long) plus yours.<br>
         Progress saves automatically in this browser — use <b>Export</b> for a backup.<br>
-        Tip: press <b>Space</b> on the Roll tab to roll. 🎲
+        Tip: press <b>Space</b> on the Roll tab to roll. 🎲<br>
+        <button class="linklike" id="btn-whatsnew">See what's new in v${APP_VERSION} →</button>
       </div>
     </div>`;
 
@@ -1054,7 +1215,27 @@ function renderSettings() {
   $("#btn-export").addEventListener("click", exportSave);
   $("#btn-import").addEventListener("click", () => $("#file-import").click());
   $("#file-import").addEventListener("change", importSave);
+  $("#btn-copysave").addEventListener("click", copySave);
+  $("#btn-pastesave").addEventListener("click", openPasteImport);
   $("#btn-reset").addEventListener("click", confirmReset);
+  $("#btn-whatsnew").addEventListener("click", openWhatsNew);
+  fillStorageStatus();
+}
+
+async function fillStorageStatus() {
+  let persisted = null, usage = null;
+  try { if (navigator.storage?.persisted) persisted = await navigator.storage.persisted(); } catch (e) {}
+  try { if (navigator.storage?.estimate) usage = (await navigator.storage.estimate()).usage; } catch (e) {}
+  const el = $("#storage-status");
+  if (!el) return; // user navigated away while we were checking
+  const back = state.player.lastBackupAt
+    ? new Date(state.player.lastBackupAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+    : "never";
+  let s = persisted === true ? "🛡️ Protected — browser won't auto-evict this save"
+        : persisted === false ? "Best-effort — export a backup now and then"
+        : "Saved in this browser";
+  if (usage) s += ` · ${Math.max(1, Math.round(usage / 1024))} KB`;
+  el.textContent = `${s} · last backup: ${back}`;
 }
 
 function openCustomQuestModal() {
@@ -1105,6 +1286,14 @@ function openCustomQuestModal() {
   });
 }
 
+function recordBackup() {
+  state.player.lastBackupAt = Date.now();
+  state.player.backups++;
+  save();
+  checkAchievements();
+  if (currentTab === "settings") fillStorageStatus();
+}
+
 function exportSave() {
   try {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -1115,9 +1304,65 @@ function exportSave() {
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
     showToast("💾 Save exported");
+    recordBackup();
   } catch (e) {
     showToast("Export failed — browser blocked the download");
   }
+}
+
+async function copyTextToClipboard(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (e2) { return false; }
+  }
+}
+
+async function copySave() {
+  if (!(await copyTextToClipboard(JSON.stringify(state)))) {
+    showToast("Couldn't reach the clipboard — use Export instead");
+    return;
+  }
+  showToast("📋 Save copied — paste it somewhere safe");
+  recordBackup();
+}
+
+function openPasteImport() {
+  openModal(`
+    <h3>Paste a save</h3>
+    <p class="m-desc">Paste the text from <b>Copy save</b> (or the contents of an exported file). Your current progress will be replaced.</p>
+    <div class="field"><textarea id="ps-text" placeholder='{"v":1,…}' style="min-height:120px;font-size:12px;font-family:monospace"></textarea></div>
+    <div class="m-actions">
+      <button class="btn grow" id="ps-cancel">Cancel</button>
+      <button class="btn primary grow" id="ps-go">Import</button>
+    </div>`);
+  $("#ps-cancel").addEventListener("click", closeModal);
+  $("#ps-go").addEventListener("click", () => {
+    try {
+      const data = JSON.parse($("#ps-text").value.trim());
+      if (!data || data.v !== 1 || typeof data.player !== "object") throw new Error("bad");
+      applyImportedData(data);
+    } catch (err) {
+      showToast("That doesn't look like a SideQuest save");
+    }
+  });
+}
+
+function applyImportedData(data) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (err) { memStore = JSON.stringify(data); }
+  state = loadState();
+  closeModal();
+  applyTheme(); applyMotion(); renderAll();
+  showToast("✅ Save imported — welcome back, adventurer");
 }
 
 function importSave(e) {
@@ -1136,13 +1381,7 @@ function importSave(e) {
           <button class="btn primary grow" id="im-yes">Import</button>
         </div>`);
       $("#im-no").addEventListener("click", closeModal);
-      $("#im-yes").addEventListener("click", () => {
-        try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (err) { memStore = JSON.stringify(data); }
-        state = loadState();
-        closeModal();
-        applyTheme(); applyMotion(); renderAll();
-        showToast("✅ Save imported — welcome back, adventurer");
-      });
+      $("#im-yes").addEventListener("click", () => applyImportedData(data));
     } catch (err) {
       showToast("That file doesn't look like a SideQuest save");
     }
@@ -1205,11 +1444,60 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+/* ───────────────────────── what's new ───────────────────────── */
+function openWhatsNew() {
+  openModal(`
+    <div class="wn-head"><span class="wn-badge">v${APP_VERSION}</span><h3>What's new</h3></div>
+    <div class="wn-list">
+      ${WHATS_NEW.map(([ico, t, d]) => `<div class="wn-item"><span class="ico">${ico}</span><div><b>${t}</b><span>${d}</span></div></div>`).join("")}
+    </div>
+    <div class="m-actions">
+      <button class="btn primary grow" id="wn-ok">Let's roll</button>
+    </div>`);
+  $("#wn-ok").addEventListener("click", closeModal);
+}
+
+/* ───────────────────────── backup reminder ───────────────────────── */
+function maybeBackupNag() {
+  const p = state.player;
+  if (p.completions.length < 10) return;                              // not enough to lose yet
+  if (p.lastBackupAt && Date.now() - p.lastBackupAt < 14 * 86400000) return;
+  if (Date.now() - (p.lastBackupNag || 0) < 7 * 86400000) return;     // don't pester
+  p.lastBackupNag = Date.now();
+  save();
+  showToast("🛟 Adventurer's insurance: back up your save in Settings → Export");
+}
+
 /* ───────────────────────── init ───────────────────────── */
 $$(".tab-btn").forEach((b) => b.addEventListener("click", () => { setTab(b.dataset.tab); sClick(); }));
 applyTheme();
 applyMotion();
 renderAll();
+
+// stash a known-good copy of the save — loadState falls back to it if the main save corrupts
+try { localStorage.setItem(BAK_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+if (recoveredFromBackup) {
+  save(); // repair the main save right away
+  showToast("🛟 Main save was corrupted — restored from automatic backup");
+}
+
+// ask the browser not to evict our storage under pressure (best-effort, silent)
+try { navigator.storage?.persist?.().catch(() => {}); } catch (e) {}
+
+// offline support + auto-update when served over http(s); no-op for the single-file version
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+// version bookkeeping: returning players get the changelog, fresh installs skip it
+if (state.lastVersion !== APP_VERSION) {
+  const showChangelog = !isFreshInstall;
+  state.lastVersion = APP_VERSION;
+  save();
+  if (showChangelog) setTimeout(openWhatsNew, 450);
+}
+
+setTimeout(() => { if (!modalOpen()) maybeBackupNag(); }, 2800);
 
 /* debug / tinkering handle */
 window.SQ = {

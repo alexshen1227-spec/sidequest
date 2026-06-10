@@ -1,0 +1,3148 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SideQuest — Roll the dice on your free time</title>
+<meta name="description" content="SideQuest turns boredom into adventure. Roll for a random side quest — athletic, creative, social, and more." />
+<meta name="theme-color" content="#07090e" />
+<link rel="manifest" href="manifest.json" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="SideQuest" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%2321c2ff' stroke-width='1.8' stroke-linejoin='round' d='M12 2l8.5 5v10L12 22l-8.5-5V7L12 2zm0 0l5 12H7l5-12zM3.5 7L7 14m13.5-7L17 14m-5 8l-5-8m5 8l5-8'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   SideQuest — Stylesheet
+   ============================================================ */
+
+:root {
+  color-scheme: dark;
+  --bg: #07090e;
+  --bg-soft: #0b0e15;
+  --surface: #11141d;
+  --surface-2: #171b27;
+  --surface-3: #1e2433;
+  --border: rgba(148, 163, 196, 0.14);
+  --border-strong: rgba(148, 163, 196, 0.26);
+  --text: #eef1f8;
+  --text-soft: #aab3c8;
+  --text-faint: #717b93;
+  --accent-1: #7c5cff;
+  --accent-2: #21c2ff;
+  --accent-grad: linear-gradient(135deg, #7c5cff 0%, #21c2ff 100%);
+  --danger: #f87171;
+  --good: #34d399;
+  --gold: #fbbf24;
+  --shadow-card: 0 8px 28px rgba(2, 4, 10, 0.45);
+  --shadow-pop: 0 18px 50px rgba(2, 4, 10, 0.6);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --ease: cubic-bezier(0.22, 0.7, 0.3, 1);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eef1f8;
+  --bg-soft: #f5f7fc;
+  --surface: #ffffff;
+  --surface-2: #f4f6fb;
+  --surface-3: #e9edf6;
+  --border: rgba(38, 50, 80, 0.12);
+  --border-strong: rgba(38, 50, 80, 0.24);
+  --text: #131826;
+  --text-soft: #4d586f;
+  --text-faint: #8b94a9;
+  --shadow-card: 0 8px 24px rgba(30, 41, 70, 0.10);
+  --shadow-pop: 0 18px 50px rgba(30, 41, 70, 0.18);
+}
+
+/* ---------- reset ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.55; }
+input, select, textarea { font: inherit; color: inherit; }
+img, svg { display: block; }
+:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; border-radius: 6px; }
+
+/* ambient background */
+body::before, body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+body::before {
+  inset: -90px 0;
+  background:
+    radial-gradient(600px 420px at 12% -5%, rgba(124, 92, 255, 0.17), transparent 65%),
+    radial-gradient(640px 480px at 95% 100%, rgba(33, 194, 255, 0.13), transparent 65%),
+    radial-gradient(520px 380px at 80% 18%, rgba(251, 113, 133, 0.05), transparent 70%);
+  animation: aurora 26s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes aurora {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-22px) scale(1.03); }
+}
+html[data-theme="light"] body::before {
+  background:
+    radial-gradient(600px 420px at 12% -5%, rgba(124, 92, 255, 0.12), transparent 65%),
+    radial-gradient(640px 480px at 95% 100%, rgba(33, 194, 255, 0.10), transparent 65%),
+    radial-gradient(520px 380px at 80% 18%, rgba(251, 113, 133, 0.05), transparent 70%);
+}
+
+/* ---------- app shell ---------- */
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 540px;
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 600px) {
+  .app {
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    background: var(--bg-soft);
+  }
+}
+
+/* ---------- header ---------- */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px 12px;
+  background: color-mix(in srgb, var(--bg-soft) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+@supports not (background: color-mix(in srgb, red 50%, blue)) {
+  .app-header { background: var(--bg-soft); }
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  user-select: none;
+}
+.logo .d20 {
+  width: 26px;
+  height: 26px;
+  color: var(--accent-2);
+  filter: drop-shadow(0 0 8px rgba(33, 194, 255, 0.45));
+  animation: float 5s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-3px) rotate(4deg); }
+}
+.logo b { background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hdr-right { display: flex; align-items: center; gap: 8px; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  white-space: nowrap;
+}
+.pill.streak { color: #fb923c; transition: box-shadow 0.4s var(--ease), border-color 0.4s var(--ease); }
+.pill.streak.cold { color: var(--text-faint); filter: grayscale(0.4); }
+.pill.streak.hot {
+  border-color: rgba(251, 146, 60, 0.45);
+  animation: ember 2.4s ease-in-out infinite;
+}
+@keyframes ember {
+  0%, 100% { box-shadow: 0 0 6px rgba(251, 146, 60, 0.18); }
+  50% { box-shadow: 0 0 16px rgba(251, 146, 60, 0.4); }
+}
+.pill.level { color: var(--text); }
+.pill.level span { background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.xpline {
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  background: var(--accent-grad);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease);
+  box-shadow: 0 0 10px rgba(124, 92, 255, 0.6);
+}
+
+/* ---------- main / views ---------- */
+main { flex: 1; display: flex; flex-direction: column; }
+.view { display: none; flex: 1; flex-direction: column; padding: 18px 18px 96px; animation: viewIn 0.28s var(--ease); }
+.view.active { display: flex; }
+@keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.view-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.view-sub { color: var(--text-faint); font-size: 13.5px; margin-bottom: 18px; }
+
+/* ---------- segmented mode toggle ---------- */
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 4px;
+  margin-bottom: 6px;
+}
+.seg-btn {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  color: var(--text-faint);
+  transition: all 0.2s var(--ease);
+}
+.seg-btn.active {
+  color: #fff;
+  background: var(--accent-grad);
+  box-shadow: 0 4px 14px rgba(124, 92, 255, 0.35);
+}
+html[data-theme="light"] .seg-btn.active { color: #fff; }
+.seg-caption {
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-faint);
+  margin-bottom: 14px;
+}
+
+/* ---------- category chips ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-soft);
+  transition: all 0.18s var(--ease);
+  user-select: none;
+}
+.chip:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.chip.on {
+  color: var(--text);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
+    var(--accent-grad) border-box;
+  border: 1px solid transparent;
+  box-shadow: 0 2px 12px rgba(124, 92, 255, 0.18);
+}
+.chip.wiggle { animation: wiggle 0.4s ease; }
+@keyframes wiggle {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+.pool-note {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-faint);
+  margin-bottom: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- daily card ---------- */
+.daily-card {
+  position: relative;
+  border-radius: var(--radius);
+  padding: 15px 16px;
+  margin-bottom: 16px;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(120deg, #fbbf24, #fb7185, #fbbf24) border-box;
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-card);
+}
+.daily-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  margin-bottom: 7px;
+}
+.daily-eyebrow .bonus { color: #fb7185; letter-spacing: 0.06em; }
+.daily-title { font-family: var(--font-display); font-weight: 700; font-size: 16.5px; margin-bottom: 3px; }
+.daily-desc { font-size: 13px; color: var(--text-soft); margin-bottom: 11px; }
+.daily-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.daily-meta { display: flex; gap: 12px; font-size: 12.5px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.daily-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  color: var(--text-faint);
+  font-size: 13.5px;
+}
+.daily-done b { color: var(--good); }
+
+/* ---------- roll stage ---------- */
+.roll-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 320px; }
+.roll-hero { text-align: center; padding: 8px 0 14px; }
+.roll-hero .big-d20 {
+  width: 86px;
+  height: 86px;
+  margin: 0 auto 14px;
+  color: var(--accent-2);
+  filter: drop-shadow(0 6px 22px rgba(33, 194, 255, 0.35));
+  animation: float 5s ease-in-out infinite;
+}
+.roll-hero h2 {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.roll-hero p { color: var(--text-faint); font-size: 14px; margin-bottom: 22px; }
+.roll-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+  padding: 16px 44px;
+  border-radius: 999px;
+  background: var(--accent-grad);
+  box-shadow: 0 10px 30px rgba(124, 92, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+.roll-btn:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 36px rgba(124, 92, 255, 0.55), inset 0 1px 0 rgba(255,255,255,0.25); }
+.roll-btn:active { transform: scale(0.97); }
+.roll-btn svg { width: 22px; height: 22px; }
+.roll-hint { margin-top: 14px; font-size: 12px; color: var(--text-faint); }
+.roll-hint kbd {
+  font-family: var(--font-display);
+  font-size: 11px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 1px 6px;
+  background: var(--surface);
+}
+
+/* ---------- quest card + rarity ---------- */
+.quest-card {
+  --rar: #9aa4b2;
+  --rar-glow: rgba(154, 164, 178, 0.0);
+  position: relative;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: var(--shadow-card), 0 0 0 1px var(--rar-glow), 0 0 34px var(--rar-glow);
+  animation: cardIn 0.45s var(--ease);
+  overflow: hidden;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+/* rarity accent strip along the top edge */
+.quest-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 12%; right: 12%;
+  height: 2.5px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, transparent, var(--rar), transparent);
+  opacity: 0.85;
+}
+.quest-card.r0 { --rar: #9aa4b2; border-color: rgba(154, 164, 178, 0.35); }
+.quest-card.r1 { --rar: #34d399; border-color: rgba(52, 211, 153, 0.45); --rar-glow: rgba(52, 211, 153, 0.07); }
+.quest-card.r2 { --rar: #60a5fa; border-color: rgba(96, 165, 250, 0.5); --rar-glow: rgba(96, 165, 250, 0.09); }
+.quest-card.r3 { --rar: #b07aff; border-color: rgba(176, 122, 255, 0.55); --rar-glow: rgba(176, 122, 255, 0.12); }
+.quest-card.r4 { --rar: #fbbf24; border-color: rgba(251, 191, 36, 0.65); --rar-glow: rgba(251, 191, 36, 0.14); }
+html[data-theme="light"] .quest-card.r0 { --rar: #64748b; }
+html[data-theme="light"] .quest-card.r1 { --rar: #059669; }
+html[data-theme="light"] .quest-card.r2 { --rar: #2563eb; }
+html[data-theme="light"] .quest-card.r3 { --rar: #7c3aed; }
+html[data-theme="light"] .quest-card.r4 { --rar: #b45309; }
+
+/* legendary sheen */
+.quest-card.r4::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(251, 191, 36, 0.12) 48%, rgba(255, 255, 255, 0.1) 50%, rgba(251, 191, 36, 0.12) 52%, transparent 70%);
+  background-size: 280% 100%;
+  animation: sheen 3.2s linear infinite;
+}
+@keyframes sheen { from { background-position: 130% 0; } to { background-position: -150% 0; } }
+
+.qc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.rarity-tag {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--rar);
+  border: 1px solid var(--rar);
+  border-radius: 999px;
+  padding: 3px 10px;
+  text-shadow: 0 0 12px var(--rar-glow);
+}
+.tag-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.cat-tag, .mini-tag {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-soft);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+.mini-tag.long { color: #fb923c; border-color: rgba(251, 146, 60, 0.4); }
+.mini-tag.daily { color: var(--gold); border-color: rgba(251, 191, 36, 0.4); }
+.mini-tag.custom { color: var(--accent-2); border-color: rgba(33, 194, 255, 0.35); }
+.qc-title {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin-bottom: 9px;
+}
+.qc-desc { font-size: 14.5px; color: var(--text-soft); margin-bottom: 16px; }
+.qc-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 18px;
+}
+.qc-meta .xp { color: var(--rar); font-weight: 600; }
+.qc-actions { display: flex; gap: 10px; }
+
+/* shuffle state */
+.quest-card.shuffling .qc-title { filter: blur(1.5px); opacity: 0.8; }
+.shuffle-lines { display: grid; gap: 8px; margin-bottom: 16px; }
+.shuffle-lines i {
+  display: block;
+  height: 11px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.1s linear infinite;
+}
+.shuffle-lines i:last-child { width: 62%; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14.5px;
+  padding: 12px 20px;
+  border-radius: 13px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  transition: transform 0.14s var(--ease), box-shadow 0.14s var(--ease), background 0.14s;
+  user-select: none;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: scale(0.97); }
+.btn.primary {
+  background: var(--accent-grad);
+  border: none;
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(124, 92, 255, 0.35);
+}
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.good { background: linear-gradient(135deg, #10b981, #34d399); border: none; color: #fff; box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3); }
+.btn.danger-ghost { color: var(--danger); border-color: rgba(248, 113, 113, 0.35); background: transparent; }
+.btn.small { padding: 8px 14px; font-size: 13px; border-radius: 10px; }
+.btn.grow { flex: 1; }
+
+/* ---------- active quest ---------- */
+.active-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--good);
+  margin-bottom: 12px;
+}
+.active-eyebrow .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--good);
+  box-shadow: 0 0 10px var(--good);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+.timer {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  margin: 6px 0 2px;
+}
+.timer-sub { text-align: center; font-size: 12.5px; color: var(--text-faint); margin-bottom: 18px; }
+
+/* ---------- empty state ---------- */
+.empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-faint);
+}
+.empty .glyph { font-size: 40px; margin-bottom: 12px; }
+.empty h3 { font-family: var(--font-display); color: var(--text-soft); font-size: 16px; margin-bottom: 6px; }
+.empty p { font-size: 13.5px; margin-bottom: 16px; }
+
+/* ---------- log / stats ---------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin-bottom: 18px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 8px;
+  text-align: center;
+}
+.stat-card .num {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.stat-card .num.grad { background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.stat-card .lbl { font-size: 11px; color: var(--text-faint); margin-top: 2px; letter-spacing: 0.04em; }
+
+.section-label {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-faint);
+  margin: 20px 0 10px;
+}
+.bars { display: grid; gap: 8px; margin-bottom: 6px; }
+.bar-row { display: grid; grid-template-columns: 96px 1fr 30px; align-items: center; gap: 10px; font-size: 12.5px; }
+.bar-row .bl { color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-row .bt { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.bar-row .bf { height: 100%; border-radius: 99px; background: var(--accent-grad); transition: width 0.6s var(--ease); }
+.bar-row .bn { color: var(--text-faint); text-align: right; font-variant-numeric: tabular-nums; }
+
+.h-day { font-size: 12px; font-weight: 600; color: var(--text-faint); margin: 16px 0 8px; letter-spacing: 0.06em; }
+.h-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  margin-bottom: 7px;
+}
+.h-item .ico { font-size: 18px; flex-shrink: 0; }
+.h-item .mid { flex: 1; min-width: 0; }
+.h-item .t { font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h-item .s { font-size: 11.5px; color: var(--text-faint); }
+.h-item .xp {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rar-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
+
+/* ---------- trophies ---------- */
+.player-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 17px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-card);
+}
+.avatar {
+  width: 58px; height: 58px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent-grad);
+  box-shadow: 0 6px 18px rgba(124, 92, 255, 0.4);
+}
+.player-info { flex: 1; min-width: 0; }
+.player-title { font-family: var(--font-display); font-weight: 700; font-size: 16.5px; }
+.player-sub { font-size: 12px; color: var(--text-faint); margin-bottom: 7px; font-variant-numeric: tabular-nums; }
+.xpbar { height: 9px; border-radius: 99px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--border); }
+.xpbar > div {
+  position: relative;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent-grad);
+  transition: width 0.7s var(--ease);
+  box-shadow: 0 0 10px rgba(124, 92, 255, 0.5);
+  overflow: hidden;
+}
+.xpbar > div::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.4) 50%, transparent 62%);
+  background-size: 240% 100%;
+  animation: shimmer 2.8s linear infinite;
+}
+
+.ach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.ach-tile {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  transition: transform 0.15s var(--ease);
+}
+.ach-tile.unlocked { border-color: rgba(251, 191, 36, 0.4); box-shadow: 0 0 18px rgba(251, 191, 36, 0.07); }
+.ach-tile .ico { font-size: 22px; line-height: 1.2; flex-shrink: 0; }
+.ach-tile.locked .ico { filter: grayscale(1); opacity: 0.45; }
+.ach-tile .t { font-family: var(--font-display); font-weight: 600; font-size: 13px; line-height: 1.25; }
+.ach-tile.locked .t { color: var(--text-soft); }
+.ach-tile .d { font-size: 11.5px; color: var(--text-faint); margin-top: 2px; line-height: 1.35; }
+.ach-tile .when { font-size: 10.5px; color: var(--gold); margin-top: 4px; }
+
+/* ---------- settings ---------- */
+.settings-group {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.srow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.srow:last-child { border-bottom: none; }
+.srow .info { min-width: 0; }
+.srow .t { font-weight: 600; font-size: 14px; }
+.srow .d { font-size: 12px; color: var(--text-faint); margin-top: 1px; }
+.srow.danger .t { color: var(--danger); }
+
+.mini-seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; flex-shrink: 0; }
+.mini-seg button {
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 8px;
+  color: var(--text-faint);
+  transition: all 0.15s var(--ease);
+  white-space: nowrap;
+}
+.mini-seg button.active { background: var(--accent-grad); color: #fff; }
+
+.switch { position: relative; width: 46px; height: 27px; flex-shrink: 0; }
+.switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 2; }
+.switch .track {
+  position: absolute; inset: 0;
+  border-radius: 99px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  transition: background 0.2s var(--ease);
+}
+.switch .thumb {
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 21px; height: 21px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s var(--ease);
+}
+.switch input:checked ~ .track { background: var(--accent-grad); border-color: transparent; }
+.switch input:checked ~ .thumb { transform: translateX(19px); }
+
+.custom-list { display: grid; gap: 7px; padding: 12px 16px 16px; }
+.custom-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.custom-item .mid { flex: 1; min-width: 0; }
+.custom-item .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.custom-item .s { font-size: 11.5px; color: var(--text-faint); }
+.custom-item .del { color: var(--danger); font-size: 12.5px; font-weight: 600; padding: 5px 9px; border-radius: 8px; }
+.custom-item .del:hover { background: rgba(248, 113, 113, 0.1); }
+.about-box { padding: 14px 16px; font-size: 13px; color: var(--text-soft); line-height: 1.65; }
+.about-box b { font-family: var(--font-display); }
+
+/* ---------- tab bar ---------- */
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 540px;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: color-mix(in srgb, var(--bg-soft) 86%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+}
+@supports not (background: color-mix(in srgb, red 50%, blue)) {
+  .tabbar { background: var(--bg-soft); }
+}
+.tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 4px;
+  border-radius: 12px;
+  color: var(--text-faint);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  transition: color 0.18s var(--ease);
+}
+.tab-btn svg { width: 22px; height: 22px; }
+.tab-btn.active { color: var(--text); background: color-mix(in srgb, var(--surface-2) 75%, transparent); }
+.tab-btn.active svg { color: var(--accent-2); filter: drop-shadow(0 0 8px rgba(33, 194, 255, 0.5)); }
+.tab-btn:active { transform: scale(0.94); }
+
+/* ---------- modal ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(4, 6, 12, 0.66);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  width: 100%;
+  max-width: 420px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: var(--shadow-pop);
+  animation: popIn 0.3s var(--ease);
+}
+@keyframes popIn { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: none; } }
+.modal h3 { font-family: var(--font-display); font-size: 19px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 6px; }
+.modal .m-desc { font-size: 13.5px; color: var(--text-soft); margin-bottom: 18px; }
+.modal .m-actions { display: flex; gap: 10px; margin-top: 20px; }
+
+/* completion modal */
+.cm-center { text-align: center; padding: 6px 0 2px; }
+.cm-glyph { font-size: 46px; margin-bottom: 8px; }
+.cm-xp {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 2px;
+}
+.cm-quip { font-size: 13.5px; color: var(--text-soft); margin-bottom: 18px; }
+.cm-level-block {
+  margin: 14px 0 4px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.cm-level-block.up {
+  background: linear-gradient(135deg, rgba(124, 92, 255, 0.16), rgba(33, 194, 255, 0.12));
+  border-color: rgba(124, 92, 255, 0.45);
+}
+.cm-lv-label { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--text-faint); margin-bottom: 6px; font-family: var(--font-display); }
+.cm-lv-label.up { color: var(--accent-2); }
+.cm-lv-title { font-family: var(--font-display); font-weight: 700; font-size: 17px; margin-bottom: 8px; }
+.cm-ach { display: flex; align-items: center; gap: 9px; text-align: left; background: rgba(251, 191, 36, 0.09); border: 1px solid rgba(251, 191, 36, 0.35); border-radius: var(--radius-sm); padding: 10px 12px; margin-top: 9px; font-size: 13px; }
+.cm-ach .ico { font-size: 20px; }
+.cm-ach b { font-family: var(--font-display); display: block; font-size: 13px; }
+.cm-ach span { font-size: 11.5px; color: var(--text-faint); }
+
+/* form fields */
+.field { margin-bottom: 13px; }
+.field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-soft); margin-bottom: 5px; }
+.field input[type="text"], .field input[type="number"], .field textarea, .field select {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  padding: 10px 13px;
+  font-size: 14px;
+  color: var(--text);
+}
+.field textarea { resize: vertical; min-height: 70px; }
+.field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid var(--accent-1); outline-offset: 0; border-color: transparent; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ---------- toasts ---------- */
+.toasts {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(92vw, 420px);
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: var(--shadow-pop);
+  animation: toastIn 0.32s var(--ease);
+  max-width: 100%;
+}
+.toast.out { animation: toastOut 0.3s ease forwards; }
+.toast.gold { border-color: rgba(251, 191, 36, 0.5); background: linear-gradient(135deg, rgba(80, 60, 10, 0.92), rgba(50, 40, 14, 0.92)); color: #fde68a; }
+html[data-theme="light"] .toast.gold { background: #fffbeb; color: #92400e; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-14px) scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-10px) scale(0.95); } }
+
+/* ---------- confetti ---------- */
+#confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+}
+
+/* ---------- twists ---------- */
+.btn-twist {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 11px 16px;
+  margin-bottom: 14px;
+  border-radius: 13px;
+  border: 1px dashed rgba(124, 92, 255, 0.5);
+  background: rgba(124, 92, 255, 0.07);
+  color: var(--accent-1);
+  transition: all 0.18s var(--ease);
+}
+html[data-theme="light"] .btn-twist { color: #6d28d9; }
+.btn-twist:hover { background: rgba(124, 92, 255, 0.14); border-style: solid; transform: translateY(-1px); }
+.btn-twist:active { transform: scale(0.98); }
+.btn-twist span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-grad);
+  color: #fff;
+}
+.twist-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(124, 92, 255, 0.45);
+  background: linear-gradient(135deg, rgba(124, 92, 255, 0.12), rgba(33, 194, 255, 0.07));
+  animation: cardIn 0.35s var(--ease);
+}
+.twist-box .tw-ico { font-size: 19px; line-height: 1.2; animation: twirl 5s linear infinite; }
+@keyframes twirl { to { transform: rotate(360deg); } }
+.twist-box b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--accent-1);
+  margin-bottom: 2px;
+}
+html[data-theme="light"] .twist-box b { color: #6d28d9; }
+.twist-box span { font-size: 13px; color: var(--text-soft); }
+.tw-mult { color: var(--accent-1); font-weight: 600; }
+.cm-twist {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-1);
+  margin: -2px 0 6px;
+}
+html[data-theme="light"] .cm-twist { color: #6d28d9; }
+
+/* ---------- what's new ---------- */
+.wn-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.wn-head h3 { margin-bottom: 0; }
+.wn-badge {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-grad);
+  color: #fff;
+}
+.wn-list { display: grid; gap: 9px; }
+.wn-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.wn-item .ico { font-size: 19px; line-height: 1.3; flex-shrink: 0; }
+.wn-item b { font-family: var(--font-display); display: block; font-size: 13.5px; }
+.wn-item span { font-size: 12px; color: var(--text-faint); line-height: 1.4; }
+
+/* ---------- install guide ---------- */
+.install-guide summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.install-guide summary::-webkit-details-marker { display: none; }
+.install-guide .chev { color: var(--text-faint); transition: transform 0.25s var(--ease); font-size: 14px; }
+.install-guide[open] .chev { transform: rotate(180deg); }
+.install-guide .ig-body { padding: 2px 16px 16px; font-size: 13px; color: var(--text-soft); }
+.install-guide .ig-body > b { font-family: var(--font-display); display: block; margin-top: 10px; color: var(--text); }
+.install-guide .ig-body > b:first-child { margin-top: 0; }
+.install-guide .ig-body li b { color: var(--text); }
+.install-guide .ig-body ol { margin: 6px 0 4px 20px; display: grid; gap: 3px; }
+.install-guide .ig-note {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(33, 194, 255, 0.07);
+  border: 1px solid rgba(33, 194, 255, 0.25);
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+/* ---------- misc polish ---------- */
+.linklike {
+  color: var(--accent-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 0;
+  margin-top: 4px;
+}
+.linklike:hover { text-decoration: underline; }
+.stat-card { transition: transform 0.16s var(--ease), border-color 0.16s var(--ease); }
+.stat-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+.h-item { transition: border-color 0.16s var(--ease); }
+.h-item:hover { border-color: var(--border-strong); }
+.chip:active { transform: scale(0.95); }
+.roll-btn { animation: rollGlow 3.6s ease-in-out infinite; }
+@keyframes rollGlow {
+  0%, 100% { box-shadow: 0 10px 30px rgba(124, 92, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+  50% { box-shadow: 0 10px 38px rgba(33, 194, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+}
+
+/* ---------- reduced motion ---------- */
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.06s !important;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 380px) {
+  .stat-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .ach-grid { grid-template-columns: 1fr; }
+  .qc-title { font-size: 20px; }
+  .roll-btn { padding: 15px 36px; }
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 99px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-track { background: transparent; }
+
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="app-header">
+    <div class="logo">
+      <svg class="d20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"/>
+        <path d="M12 2l5 12H7l5-12z"/>
+        <path d="M3.5 7L7 14m13.5-7L17 14M12 22l-5-8m5 8l5-8"/>
+      </svg>
+      Side<b>Quest</b>
+    </div>
+    <div class="hdr-right">
+      <span class="pill streak" id="hdr-streak" title="Daily streak">🔥 0</span>
+      <span class="pill level" id="hdr-level" title="Level">LV <span>1</span></span>
+    </div>
+    <div class="xpline" id="hdr-xpline" style="transform: scaleX(0)"></div>
+  </header>
+
+  <main>
+    <section class="view active" id="view-home" aria-label="Roll"></section>
+    <section class="view" id="view-log" aria-label="Quest log"></section>
+    <section class="view" id="view-trophies" aria-label="Trophies"></section>
+    <section class="view" id="view-settings" aria-label="Settings"></section>
+  </main>
+
+  <nav class="tabbar" aria-label="Main navigation">
+    <button class="tab-btn active" data-tab="home" aria-label="Roll">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"/><path d="M12 2l5 12H7l5-12z"/><path d="M3.5 7L7 14m13.5-7L17 14M12 22l-5-8m5 8l5-8"/>
+      </svg>
+      Roll
+    </button>
+    <button class="tab-btn" data-tab="log" aria-label="Quest log">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 7h8M8 11h8M8 15h5"/>
+      </svg>
+      Log
+    </button>
+    <button class="tab-btn" data-tab="trophies" aria-label="Trophies">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 5H5a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M16 5h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/><path d="M12 13v4m-3.5 3h7M10 20l.5-3h3l.5 3"/>
+      </svg>
+      Trophies
+    </button>
+    <button class="tab-btn" data-tab="settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2.4"/><circle cx="8" cy="16" r="2.4"/>
+      </svg>
+      Settings
+    </button>
+  </nav>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="modal-root"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+"use strict";
+/* ============================================================
+   SideQuest — Quest Database
+   rarity: 0 common · 1 uncommon · 2 rare · 3 epic · 4 legendary
+   mins:   rough time estimate
+   cats:   athletic · home · social · brain · creative ·
+           outdoors · kitchen · chill · wildcard
+   ============================================================ */
+
+function q(cat, rarity, mins, title, desc) {
+  return { cat, rarity, mins, title, desc };
+}
+
+const SIDE_QUESTS = [
+
+  /* ───────────────────────── ATHLETIC ───────────────────────── */
+  q("athletic", 0, 10, "The Floor Is Lava", "Cross your main room without touching the floor. Cushions are islands, furniture is sacred ground. Touch lava once and you restart from the door."),
+  q("athletic", 1, 10, "Sock Slide Trials", "Find your slipperiest socks and smoothest floor. Three slide attempts, judged out of 10 for distance, style, and dismount. Commentate every run."),
+  q("athletic", 0, 10, "Shadow Boxing Title Match", "Three one-minute rounds against an imaginary rival for the championship belt. Bob, weave, talk trash. Win by knockout in round three."),
+  q("athletic", 0, 10, "Animal Kingdom Crossing", "Cross a room four ways: bear crawl, crab walk, frog hop, and one animal of your own invention. Name the new species."),
+  q("athletic", 0, 12, "Chorus Squats", "Play three favorite songs. Every time a chorus hits, squat through the whole thing. Verses are for recovery and dramatic anticipation."),
+  q("athletic", 0, 10, "Balloon Keepy-Uppy", "Keep a balloon (or scrunched paper ball) off the ground for three straight minutes. Final minute: non-dominant hand only."),
+  q("athletic", 1, 20, "Hallway Bowling", "Set up 6 water bottles, find a ball, and bowl a full five-frame game. Keep score properly. Strike celebrations are mandatory."),
+  q("athletic", 0, 10, "Paper Ball All-Star", "Crumple a paper ball, pick a bin, and shoot from five spots of increasing distance. Sink all five to win the tournament. Commentary required."),
+  q("athletic", 1, 15, "The Summit Push", "Climb your stairs (or step on a sturdy ledge) 10 rounds while narrating it like an Everest documentary. The summit air is thin. The legacy is forever."),
+  q("athletic", 1, 10, "Ninja Infiltration", "Cross your entire home in total silence. Creaky floorboards are alarm sensors. If anything makes a sound, you've been detected — back to the start."),
+  q("athletic", 0, 5, "Dance Storm", "One full song, maximum-effort dancing, zero half-stepping. Curtains closed if you must, but the commitment must be total."),
+  q("athletic", 0, 5, "Plank Cinema", "Find a movie trailer and hold a plank for its entire runtime. Knee breaks allowed, quitting is not. Review the trailer afterward, breathlessly."),
+  q("athletic", 0, 8, "Wall-Sit Scholar", "Hold a wall-sit while naming every country (or capital, or movie) you can. Your legs give out when your knowledge does."),
+  q("athletic", 0, 8, "Invisible Jump Rope Worlds", "Three minutes of imaginary jump rope, building to crossovers and double-unders. The judges are strict but fair. Stick the final pose."),
+  q("athletic", 1, 20, "The Hot Lap", "Time yourself walking or jogging a lap around your block or building. Rest five minutes. Now beat your time. The record books await."),
+  q("athletic", 1, 20, "Juggler's Apprentice", "Learn to juggle two balls (rolled-up sock pairs work great). Goal: 20 clean catches in a row. Future-you at parties says thanks."),
+  q("athletic", 0, 10, "Book Balance Runway", "Tape or imagine a straight line. Walk it heel-to-toe with a book on your head — three clean passes. Strut on the final one."),
+  q("athletic", 0, 12, "Stretch Like You Mean It", "Put on one slow song and stretch your whole body, holding each stretch for a full verse. Exhale dramatically. You've earned it."),
+  q("athletic", 1, 8, "Towel Matador", "A towel is your cape, the room is your arena. Practice matador footwork and dramatic cape flourishes against an imaginary bull. Olé is mandatory."),
+  q("athletic", 1, 15, "Laundry Biathlon", "Event one: sprint-pair every loose sock. Event two: free-throw the pairs into the basket from across the room. Misses cost 5 jumping jacks each."),
+  q("athletic", 2, 25, "Secret Agent Laser Maze", "String, tape, or yarn across a hallway at random heights — that's the laser grid. Get through without touching a single beam. The intel depends on it."),
+  q("athletic", 3, 40, "The Home Decathlon", "Invent 10 micro-events around your home (sock toss, stair sprint, balance hold...). Compete in all 10, keep score, hold a medal ceremony for yourself."),
+  q("athletic", 2, 25, "The Gauntlet", "Design an obstacle course through your home using furniture, pillows, and imagination. Three timed runs. The course record must fall."),
+  q("athletic", 1, 5, "Slow-Mo Sports Replay", "Act out scoring a championship-winning goal in extreme slow motion — the run-up, the strike, the crowd, the celebration. Hold the freeze-frame."),
+  q("athletic", 1, 8, "Pillow Sumo Training", "Stack pillows into an opponent. Practice sumo stomps, slaps, and ceremonial salt throws. Treat it with absolute gravity. Bow when finished."),
+  q("athletic", 0, 15, "Stair Interval DJ", "Put music on shuffle and climb stairs (or step in place). Every song change, switch styles: double-step, side-step, slow lunge. DJ's orders."),
+  q("athletic", 2, 10, "Handstand Progression", "Five minutes of wall-supported handstand practice (or the closest progression you can do safely). Film your best attempt for the archives."),
+  q("athletic", 2, 30, "The 500 Club", "Accumulate 500 total reps before you stop — any mix of squats, steps, jacks, punches, or kicks counts. Track it on paper like a maniac."),
+  q("athletic", 0, 12, "Coin-Flip Cardio", "Flip a coin 20 times. Heads: 10 jumping jacks. Tails: 10 seconds of sprinting in place. Fate is your personal trainer now."),
+  q("athletic", 3, 30, "Living Room Olympics: Opening Ceremony", "Design three official events, build a torch (paper counts), run the torch relay through your home, and compete in all events. Anthem optional but encouraged."),
+
+  /* ───────────────────────── AT HOME ───────────────────────── */
+  q("home", 0, 20, "The Drawer of Doom", "Identify your most chaotic drawer and conquer it completely. Take a before photo. Take an after photo. Feel the power."),
+  q("home", 1, 20, "Museum of You", "Curate five objects that tell your life story. Arrange them as an exhibit and give the audio tour out loud, in your best museum voice."),
+  q("home", 1, 20, "Time Capsule Letter", "Write a letter to yourself one year from today — predictions, hopes, current obsessions. Seal it, hide it somewhere you'll forget, set a calendar reminder."),
+  q("home", 2, 30, "Fort Architect", "Build a blanket fort with genuine structural integrity. It needs a name, an entrance policy, and at least one amenity. Then actually spend time in it."),
+  q("home", 0, 15, "Speed Chef Snack", "Ten minutes, only ingredients you already have: make a snack and plate it like it costs $18. Garnish from the spice rack counts."),
+  q("home", 0, 15, "The Great Photo Purge", "Delete 30 junk photos from your camera roll — blurry shots, duplicate screenshots, mystery floors. Rescue 3 forgotten gems to favorites while you're in there."),
+  q("home", 1, 15, "Fitted Sheet Mastery", "Learn to actually fold a fitted sheet — the real technique, corners tucked. Do it twice so you know the first one wasn't luck."),
+  q("home", 0, 10, "Fridge Eulogy", "Locate the oldest item in your fridge. Deliver a brief, moving eulogy honoring its service and unrealized potential. Then lay it to rest."),
+  q("home", 0, 20, "Paper Plane Test Lab", "Build three different paper airplane designs. Five test flights each, distances recorded. Crown a champion and name it something aerodynamic."),
+  q("home", 1, 30, "One-Corner Makeover", "Pick a single corner of one room and transform it — rearrange, restyle, relight. Small radius, dramatic results."),
+  q("home", 0, 15, "Shelf Sommelier", "Choose one shelf and sort it beautifully — by color, height, or secret logic only you understand. Step back and admire your work."),
+  q("home", 0, 10, "App Graveyard", "Uninstall 10 apps you haven't opened in months. Hold a brief moment of silence. Enjoy your fresh, lightweight phone."),
+  q("home", 1, 20, "Cable Dungeon Crawl", "Enter the cable drawer or box of tangled mysteries. Untangle, coil, and label everything. Identify at least one cable whose purpose is lost to history."),
+  q("home", 1, 25, "Candlelit Reset", "Lights off, one candle or lamp, good music on. Tidy one room at a calm, cinematic pace. Cleaning, but make it atmospheric."),
+  q("home", 1, 20, "The 27-Thing Fling", "Speed-hunt 27 things to throw away or donate. Old receipts, dead pens, that mystery key. Count out loud as you go — momentum is everything."),
+  q("home", 0, 15, "Sock Reunion", "Gather every orphan sock in the house and hold a formal matching ceremony. Unmatched survivors become dusting mitts or puppets — their choice."),
+  q("home", 0, 15, "Future-You Concierge", "Prep tomorrow like a luxury service: outfit laid out, bag packed, breakfast planned, keys findable. Tomorrow-you tips generously."),
+  q("home", 0, 15, "Houseplant Spa Day", "Water, mist, dust the leaves, rotate toward the sun. Whisper genuine encouragement to each plant. They're doing their best."),
+  q("home", 2, 15, "The Mystery Box", "Fill a small box with five meaningful objects from today's life. Hide it well and set a reminder for six months from now. Future-you gets a gift."),
+  q("home", 2, 25, "The Switcheroo", "Swap the positions of two pieces of furniture. Live with the new arrangement for the rest of the day. Bold? Yes. Reversible? Also yes."),
+  q("home", 0, 20, "The Forgotten Zones", "Clean three spots that haven't seen attention in months: door frame tops, under the couch, behind the screen. Document your archaeological findings."),
+  q("home", 1, 25, "Playlist Time Machine", "Build a playlist of songs from one specific year of your life. Minimum 10 tracks. Play it loud and report any emotional turbulence."),
+  q("home", 0, 10, "Pocket Archaeology", "Empty every coat pocket, bag, and wallet compartment of paper artifacts. Receipts, tickets, mystery notes. Catalog the best find before recycling the rest."),
+  q("home", 1, 30, "Home Spa Hour", "The works: long shower or bath, face mask or hot towel, robe if available, lo-fi soundtrack. Operate at 50% speed. You're the guest of honor."),
+  q("home", 1, 15, "The Manual You Never Read", "Pick one device you own and learn one feature you never knew it had. Microwaves, TVs, and phones are hiding entire secret lives."),
+  q("home", 0, 10, "Junk Drawer Lottery", "Pull three random items from the junk drawer. Invent one gloriously impractical invention that combines all three. Pitch it to the room."),
+  q("home", 1, 20, "Bedroom Hotel Upgrade", "Make your bed with hotel-crisp precision, fold a towel into something resembling a swan, and leave a snack on the pillow. Five stars."),
+  q("home", 0, 15, "Switch & Handle Tour", "Wipe every light switch and door handle in the house. Weirdly satisfying, vaguely heroic, instantly noticeable to no one but you. You'll know."),
+  q("home", 1, 20, "The Archivist", "Photograph or scan five important documents and file them in a clearly named folder. Boring? Slightly. Future-crisis-you? Eternally grateful."),
+  q("home", 2, 15, "Secret Compartment", "Create one hidden storage spot in your home — inside a book, under a false bottom, behind a frame. Stash an emergency treat inside."),
+
+  /* ───────────────────────── SOCIAL ───────────────────────── */
+  q("social", 1, 10, "Reconnect Protocol", "Message someone you haven't talked to in three months or more. Ask a real question about their life — not just \"hey, long time!\""),
+  q("social", 0, 10, "Compliment Sniper", "Send three people three specific, genuine compliments. Not \"you're great\" — name the exact thing they do that's great."),
+  q("social", 0, 10, "Meme Courier", "Find and deliver the perfect meme to three different people. Each one personally curated. You are a high-end courier service now."),
+  q("social", 0, 5, "Voice Note Surprise", "Reply to someone with a voice memo instead of text. Bonus points for sound effects, dramatic pauses, or an outro."),
+  q("social", 1, 10, "The Gratitude Strike", "Tell one person exactly what they once did for you and why it mattered. Be specific. Brace for warm feelings."),
+  q("social", 2, 25, "Elder Wisdom", "Call an older relative and ask what they were like as a teenager. Get at least one story you've never heard. Take a note so you don't forget it."),
+  q("social", 1, 10, "The Planner", "Propose actual plans to a friend — with a real date, time, and place. \"We should hang out soon\" is banned. Lock something in."),
+  q("social", 0, 15, "Recommendation Roulette", "Ask three people for one song they can't stop playing. Make a mini playlist from the answers and actually listen to it."),
+  q("social", 0, 10, "Wholesome Reply", "Leave three genuinely kind comments online — a creator you like, a friend's post, a stranger's project. Drive-by positivity."),
+  q("social", 1, 15, "Small Biz Critic", "Write a glowing, detailed review for a local business you love. Name the dish, the person, the thing that makes it great. Make their week."),
+  q("social", 0, 15, "Two Truths and a Lie", "Run a round over text with someone. Craft your lie carefully — it should be just barely believable. Demand they retaliate."),
+  q("social", 0, 5, "Thinking-of-You Photo", "Send someone a photo of a thing that reminded you of them, with zero additional context. Let the warmth do the work."),
+  q("social", 2, 20, "The Interview", "Ask a friend five real questions — best day this year, current worry, weirdest belief. Actually listen. Follow up on the answers."),
+  q("social", 1, 10, "Long-Distance High Five", "Message a far-away friend and schedule an actual call this week. Get it on the calendar. Distance is a logistics problem, not a friendship problem."),
+  q("social", 0, 5, "Inside Joke Revival", "Resurrect a long-dormant inside joke with the only person on Earth who gets it. No explanation. They'll know."),
+  q("social", 1, 5, "Group Chat Defibrillator", "Revive a dead group chat with one excellent prompt: a poll, a hot take, an old photo. CLEAR. You're welcome, everyone."),
+  q("social", 2, 25, "Letter. Actual Letter.", "Handwrite a short letter or card to someone and mail it or hand-deliver it. Paper mail from a real human is basically magic now."),
+  q("social", 1, 10, "The Hype Agent", "Publicly hype someone today — share their work, brag about their win, tag them. Be the agent every friend deserves."),
+  q("social", 0, 15, "Trivia Duel", "Challenge someone to a five-question trivia duel — write the questions yourself or use an app. Stakes: loser sends the winner a snack pic tribute."),
+  q("social", 0, 10, "Would-You-Rather Gauntlet", "Send someone five increasingly absurd would-you-rather questions. Debate the answers properly. This is important research."),
+  q("social", 2, 20, "Family Lore Quest", "Ask a parent or relative for one family story you've never heard — how someone met, an old feud, a legendary mishap. Write down the best line."),
+  q("social", 1, 15, "Debt Settlement Day", "Return something borrowed, pay back that small thing, or finally send the photo you promised someone months ago. Clear one tiny social debt."),
+  q("social", 0, 10, "Pet Pic Tax Collector", "Demand pet pictures from three friends. Rate each photo out of 10 with detailed, very serious judge's commentary. (Minimum score: 9.)"),
+  q("social", 2, 10, "Co-op Mode", "Invite a friend to do a side quest with you — send them this app or just assign them one. Compare results. Multiplayer unlocked."),
+  q("social", 1, 15, "The Mini Newsletter", "Send three friends your \"month in review\" — five bullet points: a win, a fail, an obsession, a recommendation, a question for them."),
+  q("social", 3, 15, "The Connector", "Think of two people you know who would genuinely get along. Introduce them (with both sides' consent). Civilizations were built on this move."),
+  q("social", 1, 10, "Neighborhood Diplomacy", "Greet a neighbor properly — a real hello, a small chat, maybe finally learning their name (or their dog's, which matters more)."),
+  q("social", 3, 30, "Surprise Delivery", "Leave a small treat, flower, or kind note at a friend's or neighbor's door. Knock optional. Mysterious benefactor energy."),
+
+  /* ───────────────────────── BRAIN ───────────────────────── */
+  q("brain", 0, 20, "Wikipedia Rabbit Hole", "Hit Wikipedia's Random Article button and follow your curiosity five links deep. Report the single best fact discovered to anyone who will listen."),
+  q("brain", 1, 15, "The Wiki Speedrun", "Start from a random Wikipedia article and reach the article for \"Cheese\" using only in-page links. Count your clicks. Under 8 is elite."),
+  q("brain", 0, 15, "Five Words Abroad", "Learn five words in a language you don't speak. Use all five in conversation or mutterings today, with unearned confidence."),
+  q("brain", 0, 10, "Today in History", "Find the wildest thing that happened on today's date in history. Set the scene: where would you have been standing when it happened?"),
+  q("brain", 1, 15, "Constellation Cram", "Learn one constellation properly — its shape, its story, where it sits. Find it tonight in the sky (or with a stargazing app if it's cloudy)."),
+  q("brain", 0, 15, "Map From Memory", "Draw your country (or the world) from memory. Compare to the real thing. Mourn briefly. Now you'll never misplace that one region again."),
+  q("brain", 0, 10, "The Etymologist", "Look up the true origins of three words you say every day. At least one will be delightfully unhinged. Share the best one."),
+  q("brain", 1, 15, "Phonetic Operative", "Memorize the NATO phonetic alphabet (Alpha, Bravo, Charlie...). Spell your full name in it from memory, fast, like the operator you are."),
+  q("brain", 2, 20, "Memory Palace Starter", "Memorize a 10-item list by placing each item somewhere bizarre along a mental walk through your home. Recite the list an hour later. Witchcraft? Architecture."),
+  q("brain", 0, 20, "One Talk Wiser", "Watch a talk or video essay on a topic you know absolutely nothing about. Summarize it in one sentence so good it could be the thumbnail."),
+  q("brain", 2, 25, "Cuber's First Face", "Learn to solve one face of a Rubik's cube (a free cube app works too). The white cross is the gateway drug."),
+  q("brain", 1, 15, "The Fermi Estimate", "Estimate something absurd using pure logic: how many slices of pizza your city eats daily, total weight of all pigeons downtown. Then look up how close you got."),
+  q("brain", 0, 15, "Chess Puzzle Rush", "Solve five chess puzzles (free on any chess site). Feel each one click into place. You are now legally allowed to say \"interesting position.\""),
+  q("brain", 1, 15, "Learn a Knot", "Master two genuinely useful knots — bowline, trucker's hitch, proper shoelace upgrade. Practice until your hands know them without you."),
+  q("brain", 0, 10, "Mental Math Duel", "Five rounds: multiply two random two-digit numbers in your head, then verify. Track your record. The calculator watches, obsolete and afraid."),
+  q("brain", 0, 15, "The Documentary Snack", "Watch 15 minutes of a documentary in a genre you never pick — deep sea, fonts, competitive cheese rolling. Let it ambush you with interest."),
+  q("brain", 1, 10, "Morse of Course", "Learn SOS and your initials in Morse code. Tap them out convincingly on a table. Congratulations, you're now 1% telegraph operator."),
+  q("brain", 0, 15, "Flag Collector", "Learn 10 country flags you currently don't know. Quiz yourself in an hour. Warning: flag knowledge is a gateway to geography supremacy."),
+  q("brain", 0, 15, "How It's Actually Made", "Pick an everyday object — glass, instant noodles, mirrors — and learn how it's really manufactured. Prepare to say \"wait, THAT'S how?\""),
+  q("brain", 1, 20, "Skeptic's Hour", "Take one \"fact\" you've believed forever and verify it properly. Goldfish memory, tongue taste-zones, the Great Wall from space — many beloved facts are lies."),
+  q("brain", 1, 20, "The Local Historian", "Dig up three facts about your town or neighborhood's history. What was your street 100 years ago? Someone weird definitely lived nearby."),
+  q("brain", 1, 20, "Speed Reading Lab", "Time your normal reading speed on one page. Learn two speed-reading techniques and remeasure. Optimize the machine that is you."),
+  q("brain", 2, 15, "Count Like a Computer", "Learn to count to 31 on one hand using binary. Practice until smooth. Use it to count something today and feel quietly superior."),
+  q("brain", 2, 20, "Poem by Heart", "Memorize a short poem or a verse you love. Recite it to a mirror, a pet, or an unsuspecting human. Carry it forever — poems weigh nothing."),
+  q("brain", 1, 15, "The Cartographer", "Sketch a map of your neighborhood from memory: streets, landmarks, the good snack spots. Legend and compass rose mandatory."),
+  q("brain", 1, 15, "Bias Detector", "Read about one cognitive bias, then catch yourself (or the internet) doing it before the day ends. You can't unsee it. That's the point."),
+  q("brain", 0, 15, "Type Like the Wind", "Take a one-minute typing test. Note your WPM. Practice your three clumsiest keys, then beat your score. The keyboard respects strength."),
+  q("brain", 1, 15, "Periodic Pop Quiz", "Memorize the first 10 elements of the periodic table with a mnemonic you invent yourself. The dumber the mnemonic, the stronger it holds."),
+  q("brain", 2, 10, "The Water Sommelier", "Blind-taste tap, filtered, and bottled water (or three teas). Rank them with pretentious tasting notes: \"crisp minerality, notes of municipal pipe.\""),
+  q("brain", 0, 15, "Why Is the Sky Like That", "Pick one everyday mystery — why the sky is blue, why the moon has phases, why ice floats — and learn it well enough to explain it out loud, simply."),
+
+  /* ───────────────────────── CREATIVE ───────────────────────── */
+  q("creative", 0, 10, "Six-Word Memoir", "Write your life story in exactly six words. Do three drafts. The constraint is the magic — make every word fight for its seat."),
+  q("creative", 1, 15, "Album Cover Forgery", "Take one artsy photo of anything nearby, then add a band name and album title. Genre of your choice. It must look plausibly real."),
+  q("creative", 0, 10, "Haiku Patrol", "Write three haiku: one about your morning, one about the nearest object, one about a feeling you can't name. 5-7-5. No mercy."),
+  q("creative", 0, 10, "Non-Dominant Masterpiece", "Draw a self-portrait using only your non-dominant hand. Sign it, title it, display it. The chaos is the art."),
+  q("creative", 0, 10, "The Sandwich Inventor", "Design your signature sandwich on paper: ingredients, architecture, name, and a one-line menu description that oversells it wildly."),
+  q("creative", 1, 15, "Foil Sculptor", "Sculpt an animal from kitchen foil or scrap paper. Display it somewhere prominent. It lives here now and has seniority over guests."),
+  q("creative", 0, 10, "Ceiling Constellations", "Stare at your ceiling or wall texture until shapes emerge. Officially name three new constellations and record their mythology."),
+  q("creative", 1, 15, "Bad Poetry Open Mic", "Write the worst poem possible — ON PURPOSE. Forced rhymes, mixed metaphors, unearned drama. Perform it with complete sincerity."),
+  q("creative", 1, 20, "Logo Remix", "Redesign the logo of a brand you use daily. Sketch tools, drawing app, whatever. Will it be better or gloriously worse? Yes."),
+  q("creative", 0, 20, "Photo Scavenger Six", "Photograph six things: something red, something tiny, something ancient, something soft, something geometric, something alive. Curate the gallery."),
+  q("creative", 1, 10, "Jingle Factory", "Compose and perform a 15-second advertising jingle for your pet, a houseplant, or your favorite mug. Catchiness is non-negotiable."),
+  q("creative", 0, 10, "The Doodle Oracle", "Scribble randomly with eyes closed for five seconds. Now turn the scribble into a creature. Name it, assign powers, write its one-line legend."),
+  q("creative", 1, 20, "Flash Fiction 100", "Write a complete story in exactly 100 words — beginning, middle, end. Count them. Exactly 100. The precision is part of the plot."),
+  q("creative", 0, 10, "Invent a Word", "Coin a word for a feeling that doesn't have one (the panic of a too-fast green light; joy at a cancelled plan). Define it, use it in a sentence today."),
+  q("creative", 1, 15, "Comic Strip Quickie", "Draw a three-panel comic about something that happened today. Stick figures are a respected artistic tradition. Punchline required."),
+  q("creative", 0, 15, "Soundtrack of Now", "Score your current mood with a five-song mini-playlist. Give it a title like a film score: \"Tuesday, Slightly Feral (Original Motion Picture Soundtrack).\""),
+  q("creative", 1, 20, "Origami or Else", "Follow a tutorial and fold an origami animal. Gift it to a shelf, a coworker's desk, or a confused family member."),
+  q("creative", 1, 15, "Movie Poster of Your Day", "Create a movie poster for today: dramatic photo, title, tagline. \"One person. One laundry pile. No way out.\" Coming soon."),
+  q("creative", 2, 15, "The Forger's Hand", "Pick a famous artwork and recreate it in 10 minutes with whatever is within reach. Photograph your forgery next to the original. Uncanny."),
+  q("creative", 2, 20, "Tiny World", "Build a 10-centimeter diorama scene from desk objects — an eraser monolith, paperclip people. Photograph it from a low angle so it looks epic."),
+  q("creative", 2, 15, "Renaissance Selfie", "Recreate a famous painting as a selfie: the pose, the lighting, the tortured expression. Side-by-side comparison required."),
+  q("creative", 1, 10, "House Band", "Build a beat using three household objects, layer a hummed melody on top, and name your band. Record the single. Drop it on one friend."),
+  q("creative", 1, 20, "Sticky Note Gallery", "Create five tiny artworks on sticky notes. Curate them into an exhibit on a wall or fridge, complete with pretentious title cards."),
+  q("creative", 0, 15, "Alternate Ending", "Rewrite the ending of the last show or movie you watched. One paragraph. Be bold — your version has a better twist and you know it."),
+  q("creative", 0, 15, "Font of You", "Design your signature into a tiny personal logo. Iterate five times. You'll need this when you're famous, which is basically scheduled."),
+  q("creative", 0, 10, "The Naming Ceremony", "Formally name five objects you own. Titles encouraged: Sir Kettle the Swift, Dame Couch of the Long Sit. Address them properly from now on."),
+  q("creative", 1, 15, "Blackout Poet", "Take a page of junk mail or newspaper and black out words until only a poem remains. Accidental profundity guaranteed."),
+  q("creative", 1, 10, "Secret Handshake R&D", "Choreograph a six-move secret handshake with a finale. Practice until smooth. Deploy it on the next person you greet, no warning."),
+  q("creative", 2, 10, "One-Take Wonder", "Record a 60-second video in a single take: a house tour, a passionate rant, a cooking tip. No edits, no retakes. Pure cinema vérité."),
+  q("creative", 1, 15, "Color Hunt Palette", "Find five objects that together form a perfect color palette. Arrange them, photograph them, and name the palette like a paint company would."),
+
+  /* ───────────────────────── OUTDOORS ───────────────────────── */
+  q("outdoors", 0, 20, "The Aimless Wander", "Walk for 15 minutes alternating left and right at every intersection. No destination, no map. See where the algorithm takes you."),
+  q("outdoors", 0, 15, "Cloud Zoo", "Find five animals in the clouds. Document the menagerie with photos and species names. Slow sky days may require imagination overdrive."),
+  q("outdoors", 1, 25, "Golden Hour Hunter", "Find the best light in your area and take three deliberately good photos. Chase the glow. Delete nothing until you're back home."),
+  q("outdoors", 0, 15, "Bench Anthropology", "Sit somewhere public for 10 minutes and invent kind backstories for passersby. That man is late for a yodeling lesson. She breeds prize pigeons."),
+  q("outdoors", 0, 5, "Touch Grass Protocol", "Go outside and literally touch grass. Barefoot for 60 seconds if you dare. File a brief sensory report. This is the quest. It's a classic for a reason."),
+  q("outdoors", 1, 20, "Leaf Library", "Collect five different leaves. Identify at least two species (an app or search counts). Press the best one in a heavy book for future-you to find."),
+  q("outdoors", 1, 15, "The Litter Knight", "Pick up 10 pieces of litter (grab a bag, maybe gloves). Accept your knighthood. The neighborhood whispers its thanks."),
+  q("outdoors", 0, 15, "Smell Sommelier", "Walk until you've found the three best smells in your neighborhood. Rank them with tasting notes. Bakery beats laundry vent — or does it?"),
+  q("outdoors", 1, 20, "Oldest Thing Quest", "Find the oldest thing you can within 15 minutes' walk — a building, a tree, a sign. Estimate its age, then verify if you can."),
+  q("outdoors", 2, 30, "Sunset Appointment", "Look up today's exact sunset time. Be somewhere with a good view 10 minutes early. Watch the entire show. No phone until the credits roll."),
+  q("outdoors", 0, 20, "Bird Bingo", "Spot five different bird species. Or three plus one extremely confident pigeon, which counts double. Bonus: learn one of their names."),
+  q("outdoors", 0, 15, "Walk a New Street", "Take a street you've never walked down. Find one genuinely interesting thing on it — a weird door, a great cat, a mystery. There's always something."),
+  q("outdoors", 1, 10, "Sky Mail", "Lie on grass or a bench and watch the sky for 10 unbroken minutes. No phone. Just you and the slowest screensaver ever made."),
+  q("outdoors", 0, 15, "Local Flora Census", "Photograph five different flowers or plants on a single block. Greenery finds a way everywhere — your job is to notice it."),
+  q("outdoors", 1, 25, "The Long Way Home", "Next time you go anywhere today, take a deliberately inefficient, beautiful route. Efficiency is for parcels; you're a flâneur now."),
+  q("outdoors", 1, 20, "Reflection Photography", "Shoot five photos of reflections: puddles, shop windows, car mirrors, sunglasses. The city has a secret upside-down twin."),
+  q("outdoors", 2, 25, "Little Library Run", "Find a little free library or used bookstore. Browse properly. Take one, leave one, or just meet the books. Report your best discovery."),
+  q("outdoors", 0, 30, "Step Count Bounty", "Don't come back inside until you've added 3,000 steps. Podcast, album, or pure ambient neighborhood audio — dealer's choice."),
+  q("outdoors", 1, 15, "Tree Befriending", "Choose a tree near home. Learn its species, give it a name, note one detail you've never noticed. Congratulations on your new oldest friend."),
+  q("outdoors", 1, 15, "Night Sky Check-In", "After dark, go out and find the moon plus one planet or bright star. Learn what you're actually looking at. Ten minutes of cosmic perspective."),
+  q("outdoors", 2, 30, "The Picnic Sprint", "Assemble a picnic in 10 minutes from whatever you have, then eat it outside. Even if it's toast and an apple on a bench, it counts. Especially then."),
+  q("outdoors", 2, 20, "Rain or Shine", "Go out in weather you'd normally avoid — properly dressed. Rain, wind, cold: all atmospheric content. Report back on why it was secretly great."),
+  q("outdoors", 2, 15, "Chalk It Up", "Leave a kind anonymous message where someone will find it — sidewalk chalk, a note tucked in a park bench. Plant joy for a stranger to harvest."),
+  q("outdoors", 1, 20, "Parkour Lite", "On your next walk, balance along every curb, line, and low wall like the ground is lava. Yes, people will see. That's their inspiration for later."),
+  q("outdoors", 0, 10, "Sound Map", "Sit outside, close your eyes for five minutes, and list every distinct sound you hear. The furthest-away sound wins the round."),
+  q("outdoors", 3, 40, "Tourist at Home", "Visit the most touristy thing near you — the statue, the viewpoint, the famous shop — and do it unironically. Photos, awe, maybe a souvenir."),
+
+  /* ───────────────────────── KITCHEN ───────────────────────── */
+  q("kitchen", 1, 25, "Mystery Basket", "Close your eyes and pick three random ingredients. Cook something edible from them, with celebrity-chef narration the whole way through."),
+  q("kitchen", 0, 20, "Egg Mastery Trial", "Cook an egg a way you never have: poached, cloud, soft-boiled to the exact minute, Spanish-fried. The egg is the oldest exam in cooking."),
+  q("kitchen", 0, 15, "Plating Theater", "Make a simple snack but plate it like fine dining: the smear, the stack, the single dramatic herb. Charge your imagination $24 for it."),
+  q("kitchen", 0, 15, "Mocktail Lab", "Invent a fancy drink from whatever you have: juice, fizzy water, fruit, herbs, weird syrups. Name it, garnish it, serve it to yourself with dignity."),
+  q("kitchen", 0, 15, "Mug Cake Speedrun", "Bake a mug cake. Time the entire run from cupboard to first bite. Rate the crumb like a stern judge. Attempt a personal best later this month."),
+  q("kitchen", 0, 10, "Spice Rack Blind Test", "Smell five spices with eyes closed and guess each one. Score yourself. Loser (you, possibly) tidies the spice rack."),
+  q("kitchen", 1, 15, "Onion Like a Chef", "Watch a two-minute knife-skills video, then dice an onion with proper technique: claw grip, horizontal cuts, no tears (some tears)."),
+  q("kitchen", 2, 45, "Family Recipe Revival", "Cook a dish from your family — or call someone and have them walk you through it. Recipes are inheritance you can eat."),
+  q("kitchen", 0, 15, "Toast Tasting Flight", "Prepare three slices of toast with three different toppings. Score each on flavor, texture, and ambition. Publish your rankings to the household."),
+  q("kitchen", 1, 25, "Pantry Tetris", "Reorganize the pantry or a cupboard: group by type, labels facing forward, snacks at eye level. Find at least one item that predates the pandemic."),
+  q("kitchen", 0, 15, "The Perfect Cup", "Make tea or coffee with absurd, ceremonial precision: timed steep, warmed cup, zero multitasking while drinking. This is a beverage, but it's also a discipline."),
+  q("kitchen", 1, 25, "Sauce Apprentice", "Make one real sauce from scratch: tomato, white sauce, salsa, peanut, brown butter. Sauce is the cheat code of all cooking."),
+  q("kitchen", 1, 10, "Ice Upgrade", "Make fancy ice: berries, citrus, mint, or edible flowers frozen into cubes. Every drink you have this week just got promoted."),
+  q("kitchen", 1, 25, "Wrap Fusion Improv", "Wrap something in something else — tortilla, lettuce, pancake, dumpling skin — that has no business being wrapped. Name the fusion cuisine you just founded."),
+  q("kitchen", 1, 20, "Salad That Slaps", "Build a salad you'd genuinely crave: five-plus textures, something crunchy, something sweet, a real dressing. Redeem the salad's reputation."),
+  q("kitchen", 2, 35, "One-Pan Wonder", "Cook a complete meal using exactly one pan. Strategy matters: sequencing, layering, timing. The dishwasher (you) sends regards."),
+  q("kitchen", 0, 20, "Bread Upgrade Lab", "Take plain bread and create three elevated versions: garlic-butter grilled, cinnamon crisp, olive-oil-and-salt. Plain toast is a canvas, not a ceiling."),
+  q("kitchen", 0, 10, "Snack Sommelier", "Eat one snack in three mindful stages — look, smell, then taste slowly. Write actual tasting notes. You will never un-notice how you eat."),
+  q("kitchen", 1, 30, "Freezer Excavation", "Inventory the freezer's deepest layer. Identify all frost-covered artifacts, then cook the most worthy one. Archaeology you can eat."),
+  q("kitchen", 1, 15, "The Snack Board", "Assemble a tiny grazing board from whatever exists: crackers, fruit, cheese, weird pickles. Arrangement matters. You're a curator now."),
+  q("kitchen", 2, 20, "Pickle Something", "Quick-pickle onions or cucumbers: vinegar, salt, sugar, 15 minutes. Future sandwiches will speak of this day in reverent tones."),
+  q("kitchen", 2, 35, "Secret Menu", "Write a five-item menu for your imaginary restaurant — name, concept, dish descriptions — then actually cook the simplest item on it."),
+  q("kitchen", 0, 10, "Knife-Free Challenge", "Prepare a real snack using zero knives. Scissors legal, hands encouraged, dignity optional. Constraint breeds invention."),
+  q("kitchen", 1, 30, "Breakfast Heist", "Make a full breakfast at completely the wrong time of day. Eggs at 9pm fear no clock. No remorse will be shown."),
+
+  /* ───────────────────────── CHILL ───────────────────────── */
+  q("chill", 0, 5, "The Five-Minute Nothing", "Sit and do absolutely nothing for five minutes. No phone, no plan, no productivity. Harder than it sounds, better than it sounds."),
+  q("chill", 0, 15, "Tea Ceremony Mode", "Prepare a hot drink with complete, unhurried attention — every step deliberate. Then drink it doing nothing else at all."),
+  q("chill", 0, 10, "Window Documentary", "Watch out a window for 10 minutes and narrate what you see like a nature documentary. The neighbor begins his ancient ritual: checking the mailbox twice."),
+  q("chill", 0, 10, "Oddly Specific Gratitude", "List 10 hyper-specific things you're grateful for. Not \"family\" — \"the exact sound rain makes on the window when I don't have to go anywhere.\""),
+  q("chill", 0, 5, "Box Breathing Pilot", "Breathe in 4, hold 4, out 4, hold 4. Ten full cycles. This is what fighter pilots do to stay calm, and your inbox is scarier than a cockpit."),
+  q("chill", 0, 10, "The Unvisited Chair", "Sit somewhere in your home you never sit — the floor by the window, the other end of the couch. Ten minutes. New coordinates, new perspective."),
+  q("chill", 1, 25, "Album Side A", "Play half an album start to finish, eyes closed or lights low. No skipping, no scrolling. Albums are journeys; you've been teleporting."),
+  q("chill", 0, 10, "Brain Dump Ritual", "Write down every open loop in your head — tasks, worries, ideas — for five unbroken minutes. Close the notebook. Feel the RAM clear."),
+  q("chill", 1, 30, "Slow Motion Hour", "Do everything 20% slower for 30 minutes: walking, making tea, typing. Notice what the rush was hiding."),
+  q("chill", 0, 10, "Pet Therapy Session", "Five unhurried minutes of full attention on a pet — petting, playing, eye contact. No pet? A friend's counts. A video of otters counts at half rate."),
+  q("chill", 0, 10, "Body Scan Landing", "Lie down. Slowly scan from toes to head, noticing each part without fixing anything. Ten minutes. You live in there — visit sometime."),
+  q("chill", 2, 45, "The Phone Quarantine", "Phone goes in another room for 45 minutes. Analog activities only: paper, stretching, staring meaningfully. Withdrawal symptoms fade by minute 12."),
+  q("chill", 0, 10, "Sunbeam Cat Mode", "Locate the warmest, sunniest spot currently available and simply occupy it for 10 minutes. Cats solved this millennia ago. Respect the science."),
+  q("chill", 0, 10, "Hand Care Pit Stop", "A tiny spa for the tools that do everything: wash, warm water soak, trim, moisturize. Two minutes per hand. They've earned it."),
+  q("chill", 1, 10, "Memory Replay", "Close your eyes and replay one great day in maximum sensory detail — sounds, light, who was there. Memory is free travel; book the trip."),
+  q("chill", 1, 10, "Worry Office Hours", "Give your worries ten full scheduled minutes: write them down, take them seriously. When time's up, the office is closed. They can book again tomorrow."),
+  q("chill", 1, 25, "The Gentle Playlist", "Build a five-song wind-down playlist, then lie down and play it through. No skipping. You DJ'd this; trust the DJ."),
+  q("chill", 1, 15, "Indoor Stargazing", "Lights off, lie on the floor, ambient music on. The ceiling is the sky tonight. Fifteen minutes of horizontal perspective."),
+  q("chill", 0, 15, "Shower Reset", "Take a shower with full intention — and end with 30 seconds of cool water. Emerge as someone slightly newer."),
+  q("chill", 0, 15, "One-Page Journal", "Write one honest page. No editing, no audience, no judging. The page absorbs everything and tells no one."),
+  q("chill", 0, 10, "Stretch and Sigh", "Five gentle floor stretches. Audible exhales are mandatory — the sigh is 40% of the benefit. This is peer-reviewed by every dog ever."),
+  q("chill", 0, 5, "The Kindness Rewind", "Recall three specific kindnesses people have done for you. Replay each one properly. Sit in it for a minute. That's it — that's the quest."),
+  q("chill", 1, 10, "Future Postcard", "Spend five minutes visualizing next year going genuinely well. Then jot down three images from the daydream, like a postcard from there."),
+  q("chill", 2, 30, "Candle Hour", "Light a candle (or dim a lamp), and read, sip, or listen until the room feels like a cabin. No screens inside the candle's radius."),
+
+  /* ───────────────────────── WILDCARD ───────────────────────── */
+  q("wildcard", 1, 10, "Attenborough Mode", "Narrate your next 10 minutes of life in a hushed nature-documentary voice. \"Here we observe the human, foraging for snacks it does not need.\""),
+  q("wildcard", 1, 20, "The Question Game", "Speak only in questions for the next 20 minutes. Can you do it? Will the people around you notice? How long until someone cracks?"),
+  q("wildcard", 1, 30, "Wrong Hand Day", "Use your non-dominant hand for everything for 30 minutes: doors, phone, brushing, pouring. Humility loading… please wait."),
+  q("wildcard", 0, 15, "Tourist in Your Own Home", "Photograph your home like a fascinated tourist: eight shots, weird angles, awe at the ancient appliances. Caption each in broken travel-blog English."),
+  q("wildcard", 0, 5, "Acceptance Speech", "Deliver a tearful acceptance speech for an award you genuinely deserve: Best Snack Selection, Most Blankets Owned. Thank your mother. Get played off."),
+  q("wildcard", 0, 10, "The Backwards Tour", "Walk backwards through every room of your home (carefully) while giving a tour full of completely fabricated historical facts. This hallway? Built by Vikings."),
+  q("wildcard", 1, 20, "Epic Soundtrack Chores", "Put on massive orchestral movie music and do a chore like the fate of the realm depends on it. The dishes aren't dishes. They're the final battle."),
+  q("wildcard", 2, 30, "Alter Ego Hour", "Invent a persona: new name, new walk, a catchphrase, strong opinions about something niche. Be them for 30 minutes. Document what they accomplish."),
+  q("wildcard", 0, 10, "Hidden Note Drop", "Write a kind note to future-you and hide it where you'll find it at a random later date: coat pocket, sock drawer, page 100 of a book."),
+  q("wildcard", 2, 15, "Lava Floor Realtor", "Give a full house tour while the floor is lava — never touching it — and simultaneously selling the property. \"Open concept, and as you can see, lava-adjacent.\""),
+  q("wildcard", 0, 10, "Robot Butler Glitch", "Do one chore in smooth robot mode, including one (1) dramatic malfunction and recovery mid-task. Reboot sounds are your responsibility."),
+  q("wildcard", 0, 10, "Dramatic Reading", "Perform your spam folder, a shampoo bottle, or terms and conditions as Shakespearean theatre. \"To unsubscribe, or not to unsubscribe…\""),
+  q("wildcard", 0, 10, "Personal Anthem Day", "Choose your official theme song. Play it (out loud or mentally) every time you enter a room for the rest of the day. Walk accordingly."),
+  q("wildcard", 0, 5, "Mirror Pep Talk Coach", "Hype yourself in the mirror, second person, two straight minutes. \"YOU drink water sometimes! YOU have plans, probably!\" No laughing. (You'll laugh.)"),
+  q("wildcard", 2, 30, "The Coin Decides", "For the next 30 minutes, flip a coin for every decision (within reason — the coin is not allowed to spend money or text exes). Obey the coin."),
+  q("wildcard", 1, 15, "Fortune Teller", "Write five fortunes on small paper slips and hide them in library books, coat pockets, or around the house for future humans to discover."),
+  q("wildcard", 1, 30, "Opposite Order Meal", "Eat your next meal in reverse order: dessert first, mains second, appetizer as the finale. Report whether society was wrong all along."),
+  q("wildcard", 0, 5, "The Slow Clap", "Practice the perfect slow clap: the lone start, the build, the crescendo. Deploy it at the next remotely appropriate moment. There's always a moment."),
+  q("wildcard", 1, 10, "Infomercial of Stuff", "Pick a random object and sell it in an over-the-top 60-second infomercial. Voice, gestures, fake testimonials. BUT WAIT. There's more. There's always more."),
+  q("wildcard", 1, 15, "Royal Decree Day", "Write three official decrees for your household on fancy-ish paper. \"Henceforth, the good mug belongs to whoever rises first.\" Post them publicly."),
+  q("wildcard", 1, 10, "Time Traveler Briefing", "Out loud, explain today's technology to an imaginary visitor from the 1850s for five minutes. Begin with the phone. Watch them (imaginarily) faint."),
+  q("wildcard", 2, 5, "NPC Mode", "Stand somewhere in your home doing a subtle idle animation loop — shifting weight, occasional head turn — until someone notices or five minutes pass. Stay in character."),
+  q("wildcard", 2, 20, "The Heist", "Plan and execute an elaborate heist to relocate the TV remote (or equivalent treasure): floor plans, codenames, a dramatic crawl. The vault (couch) is heavily guarded (by a cat)."),
+  q("wildcard", 1, 10, "Press Conference", "Hold a press conference about your day. Answer hard-hitting questions from imaginary journalists. \"Sources say you napped at 2pm. Care to comment?\""),
+  q("wildcard", 1, 10, "Gibberish Karaoke", "Sing a song you know perfectly — but with completely improvised fake lyrics, full commitment, zero hesitation. The melody must survive. The words must not."),
+  q("wildcard", 2, 15, "Cryptid Sighting", "Stage one blurry, suspiciously convincing photo of a 'cryptid' (you, a pet, a robe on a stick). The kind of photo that ends up on a forum. Make believers."),
+
+  /* ═══════════════════════ v1.1 ADDITIONS ═══════════════════════ */
+
+  /* ── athletic (v1.1) ── */
+  q("athletic", 1, 12, "Crab Soccer Shootout", "Penalty shootout in crab-walk position: five shots on a goal made of two cushions, against an imaginary keeper with a tragic backstory. Commentate in an accent of your choosing."),
+  q("athletic", 0, 8, "Elevator Music Workout", "Find the cheesiest elevator music in existence and exercise in extreme slow motion — lunges, arm circles, deep squats — like a fitness video filmed underwater. The burn is real. The dignity is not."),
+  q("athletic", 2, 20, "Sock Curling Bonspiel", "Slide rolled sock-pairs across your smoothest floor toward a target zone (a towel works). Left hand versus right hand, three ends, real scoring. Sweep the ice with a broom for authenticity."),
+  q("athletic", 1, 10, "Balance Beam Finals", "A line of tape or a long towel is your Olympic beam. Routine requirements: one turn, one balance hold, one leap, and a stuck landing with arms up. The judges have waited four years for this."),
+  q("athletic", 1, 12, "Power-Up Patrol", "Hide three power-ups (snacks or notes) around your home, then run a patrol route to collect them. Each pickup changes your movement style for the next leg: tiptoe, lunge-walk, sidestep shuffle."),
+  q("athletic", 2, 25, "The Hallway Grand Prix", "Design a racing circuit through your home with three named corners and a straightaway. Time trials in three conditions: walking lap, fast lap, and wet conditions (socks). Podium ceremony with hummed anthem."),
+  q("athletic", 3, 35, "Boss Rush", "Three boss fights, back to back: the Pillow Titan (50 strikes), the Stair Dragon (8 climbs), and the Laundry Hydra (full basket carried at arm's length to its lair). Defeat all three. Victory screech optional."),
+  q("athletic", 2, 15, "Tabata, But Make It Theater", "Eight rounds of 20 seconds on, 10 seconds off — but every round is a different dramatic role: boxer in the 12th round, knight mid-battle, drummer at the finale. Full commitment, zero irony."),
+
+  /* ── home (v1.1) ── */
+  q("home", 0, 12, "The Junk Mail Tribunal", "Gather every paper pile, flyer, and mystery envelope. Each item gets a five-second trial: keep, file, or dramatic dismissal into recycling. Justice is swift and the gavel is your hand."),
+  q("home", 1, 15, "Switch Detective", "Find out what every mystery switch, unlabeled button, and forgotten remote in your home actually does. Test them all. Label the truly cursed ones with tape. Close the case."),
+  q("home", 1, 15, "Expiry Date Speedrun", "Pantry audit, timed: 15 minutes to find every expired item. Announce each find like a game-show prize reveal. \"A mustard from THREE ADMINISTRATIONS AGO!\" Toss or compost the losers."),
+  q("home", 0, 10, "The Welcome Mat Reset", "Make your home's entrance genuinely pleasant: shoes paired, surfaces cleared, one nice thing added. The first three seconds of arriving home should feel like a greeting, not an ambush."),
+  q("home", 2, 30, "Ambience Engineer", "Design three lighting scenes for one room using lamps, angles, and whatever bulbs you have: bright work mode, warm evening mode, full cozy cave. Name each scene. Test all three tonight."),
+  q("home", 1, 15, "The Soundtrack of Rooms", "Assign every room an official genre and theme song — kitchen jazz, bathroom arena rock, hallway spy thriller. Test each by entering the room humming it. Post the official chart on the fridge."),
+  q("home", 2, 20, "Guest Mode Walkthrough", "Enter your home like a first-time guest: notice everything for ten minutes — the smells, the piles, the weird corner. Fix the three things that made imaginary-you raise an eyebrow."),
+  q("home", 0, 10, "Charging Station Zen Garden", "Build one beautiful, permanent charging spot: cables routed, devices angled like bonsai, a coaster for the phone. End cable chaos in one square foot of the world. Breathe."),
+
+  /* ── social (v1.1) ── */
+  q("social", 1, 15, "Voice Memo Postcard", "Record a rambling two-minute voice memo for a friend like it's a postcard from your day: the weather, one observation, a dramatic reading of something nearby. Send it without re-recording. Raw cuts only."),
+  q("social", 1, 10, "The Time Zone Heist", "Find the friend living furthest from your schedule and time a good-morning message to land at THEIR sunrise. Breakfast spoilers from the future. \"It's Tuesday here. Brace yourself.\""),
+  q("social", 2, 20, "Sibling Press Junket", "Interview a sibling, cousin, or oldest friend about YOU: their first impression, their most chaotic memory of you, the thing they'd never tell you (they will). Take notes for the biography."),
+  q("social", 1, 15, "The Tiny Book Club", "Send one friend a single short thing to read or watch — under ten minutes — and schedule a ten-minute call to discuss it like a full book club. Beverages optional, strong opinions mandatory."),
+  q("social", 0, 10, "Birthday Radar Sweep", "Check whose birthdays land in the next month and set three reminders with gift or message ideas attached. Become the friend who \"always remembers.\" It was radar all along."),
+  q("social", 1, 15, "Local Legend Nomination", "Positive gossip only: tell someone about a third person's greatness behind their back. Start a rumor that someone is excellent. It always gets back to them — that's the point."),
+  q("social", 2, 15, "The Tiny Apology Tour", "Send one small, overdue \"my bad\" — the unanswered message, the forgotten RSVP, the borrowed thing still on your shelf. One text, zero excuses, instant lightness."),
+  q("social", 3, 25, "Operation Snack Drop", "Coordinate a same-day snack trade with a friend nearby: you drop theirs, they drop yours, no contact, full spy protocol. Codenames required. Compare hauls over text afterward."),
+
+  /* ── brain (v1.1) ── */
+  q("brain", 1, 15, "Atlas Roulette", "Open a map app, zoom to a country you know nothing about, and explore for 15 minutes: cities, weird borders, street view of a random town. Pick one place you'd genuinely visit and learn its hello."),
+  q("brain", 1, 15, "Explain It Like I'm Five", "Pick something you THINK you understand — inflation, wifi, why planes stay up — and explain it out loud in genuinely simple words. Where you stumble is where you search. Repeat until smooth."),
+  q("brain", 2, 20, "Devil's Advocate, Esq.", "Take an opinion you hold firmly and spend 20 minutes building the best possible case AGAINST it. Steelman, not strawman — you're being paid (in XP) to win this argument. Report if you moved even 2%."),
+  q("brain", 1, 15, "The Unsolved Files", "Read about one unsolved mystery — a cipher, a heist, a disappearance, a math problem with a bounty. Form your own theory and present it to the room like a detective at the big reveal."),
+  q("brain", 0, 10, "Acronym Autopsy", "Find out what five acronyms you use actually stand for: laser, GIF, snafu, wifi (trick question). At least one will betray everything you believed. Spread the knowledge aggressively."),
+  q("brain", 2, 20, "Mnemonic Empire", "Invent personal mnemonics for three things you always forget — which way the key turns, that password pattern, left versus right speaker. Field-test all three today. Build the empire one memory at a time."),
+  q("brain", 1, 15, "Reverse Engineer the Chorus", "Take a song you love and figure out WHY it works: where the hook lands, what repeats, when the drums drop out. Three listens, engineer's ears. You'll never hear it the same way — that's the price of knowledge."),
+  q("brain", 2, 25, "The Paper Clip Index", "Pick one ordinary object — paper clip, zipper, traffic cone — and trace its origin story: who invented it, what came before, one wild fact. Objects are frozen history. Thaw one out."),
+
+  /* ── creative (v1.1) ── */
+  q("creative", 0, 10, "Blind Contour Gallery", "Draw three objects without looking at the paper even once — eyes locked on the subject, pen never lifting. Frame the least cursed result. Title it like it belongs in a biennale."),
+  q("creative", 1, 15, "Foley Artist Audition", "Recreate the sound effects for a one-minute movie scene using only household objects: footsteps, doors, weather, a sword fight (kitchen utensils). Record it. You will never hear films the same way again."),
+  q("creative", 1, 20, "The Tiny Zine", "Fold one sheet of paper into an eight-page mini-zine and fill it: a field guide, a comic, a manifesto about snacks. Limited edition of one. Leave it somewhere for a future reader to discover."),
+  q("creative", 2, 20, "The Flipbook", "Make a flipbook in the corner of a notepad — a bouncing ball, a tiny rocket launch, a stick figure's entire character arc. Minimum 20 frames. Premiere it to an audience of at least one."),
+  q("creative", 2, 25, "Pop Star Origin Story", "Your debut album drops today. Decide your genre and stage name, style an outfit, shoot the album cover, write the ten-track tracklist. Track 7 is always the emotional one. The deluxe edition has two bonus tracks."),
+  q("creative", 1, 15, "Exquisite Corpse, Solo", "Fold paper into three sections and draw a creature in three blind passes — head, torso, legs — hiding each section before drawing the next. Unfold. Behold. Grant it citizenship and a name."),
+  q("creative", 0, 10, "The Five-Line Villain", "Invent a villain based on the most annoying object in your home. Name, origin story, powers, weakness, and the hero who opposes them. The blender has waited long enough for its lore."),
+  q("creative", 2, 20, "Stop-Motion Minute", "Shoot a tiny stop-motion clip on your phone: a snack assembling itself, shoes walking on their own, a pen uncapping dramatically. Twenty-plus photos, any free app. Premiere with a hummed score."),
+
+  /* ── outdoors (v1.1) ── */
+  q("outdoors", 1, 15, "The Five-Sense Walk", "Walk for 15 minutes collecting one standout per sense: best sight, best sound, best smell, best texture, and — safely — best taste (fresh air and gum count). Log the winners like a field scientist."),
+  q("outdoors", 2, 25, "Micro-Safari", "Pick one square meter of grass, dirt, or park and study it for 15 minutes like a field biologist. Count the species. Name the residents. File a report on the local drama — there is always drama."),
+  q("outdoors", 0, 10, "Nature's Podium", "Ten minutes to find the most impressive leaf, the smoothest stone, and the weirdest stick. Hold a podium ceremony. Photograph the medalists. Return the athletes to the wild."),
+  q("outdoors", 1, 15, "Alphabet Street Hunt", "Walk and find things starting with A through J, in order — antenna, bicycle, cone, doorbell... Letters must be found in sequence, no skipping. K through Z is for legends."),
+  q("outdoors", 0, 10, "Weather Reporter, Live", "Step outside and deliver a 60-second live weather report to camera or an imaginary studio: current conditions, an invented but confident five-day forecast, a tragic anecdote about wind. Back to you in the studio."),
+  q("outdoors", 1, 20, "The Desire Path Detective", "Find a desire path — the dirt shortcut worn by a thousand feet where the sidewalk should have been. Walk it. Salute the silent rebellion. Find two more. Humanity always votes with its shoes."),
+  q("outdoors", 2, 30, "High Ground Survey", "Reach the highest publicly accessible point within 20 minutes — a hill, a parking deck, a footbridge — and survey your domain. Name three things you've never noticed from ground level."),
+  q("outdoors", 1, 15, "Crosswalk Concerto", "Walk somewhere with no headphones and treat the city as the album: traffic rhythm, crosswalk beeps, snippets of conversation, birds on a wire. Find the chorus. Hum along quietly like a connoisseur."),
+
+  /* ── kitchen (v1.1) ── */
+  q("kitchen", 1, 20, "The Condiment Tasting Lab", "Line up every sauce and condiment you own. Taste each on a neutral cracker, rank the top five with sommelier notes, and banish any imposters past their prime. The fridge door deserves a meritocracy."),
+  q("kitchen", 2, 30, "The Remix Recipe", "Take a dish you cook on autopilot and change exactly three things — one spice, one technique, one topping. Taste against your memory of the original. If the remix wins, it IS the recipe now."),
+  q("kitchen", 1, 15, "Kitchen Science Hour", "Run one edible experiment: does salted water actually boil faster? Microwave versus stovetop reheat — taste difference or myth? Settle a kitchen legend with a controlled trial and publish your findings to the household."),
+  q("kitchen", 2, 35, "Cinema Plate", "Recreate a dish from a movie or show — the ratatouille, that perfect sandwich, the soup someone cried into. Watch the scene once for research, then cook your tribute. Plate it like the props department."),
+  q("kitchen", 1, 25, "The Copycat Counter", "Reverse-engineer a fast-food or café item you love: the sauce, the seasoning, the assembly order. Get to 80% accuracy and calculate your savings per unit, smugly, on the back of a receipt."),
+  q("kitchen", 0, 10, "Chopstick Boss Mode", "Eat your next snack or meal entirely with chopsticks — popcorn, salad, cereal if you dare. Every drop costs one push-up of shame. Your dexterity skill tree thanks you."),
+  q("kitchen", 1, 15, "The Official Taste Bracket", "Run a four-way bracket tournament in one food category you own: chips versus chips, tea versus tea, apple versus apple. Blind taste if possible. Crown the champion with a trophy doodled on its packaging."),
+  q("kitchen", 2, 25, "Stock Market", "Save-the-scraps mission: simmer a quick stock from veggie ends, herb stems, and that sad celery — or start a freezer scrap bag for future broth. Liquid gold from garbage. The pun was free."),
+  q("kitchen", 0, 15, "Breakfast Ambassador", "Make a breakfast food from a country you've never visited — even a humble approximation counts. Eat it while learning three facts about how breakfast works there. Diplomatic immunity for any failures."),
+
+  /* ── chill (v1.1) ── */
+  q("chill", 0, 10, "Rain Sounds & Real Rain", "Find the best ambient sound for right now — rain, fireplace, café murmur — and do precisely nothing productive inside it for ten minutes. If real weather is available, use the original soundtrack."),
+  q("chill", 0, 10, "Hot Drink, Cold Air", "Make a warm drink and take it somewhere slightly too cold: balcony, doorstep, open window. The contrast is the entire point. Stay until the cup is done. Return as a philosopher."),
+  q("chill", 1, 20, "Analog Game, Solo", "Play a physical game alone: real-cards solitaire, dice games, chess against yourself (switch chairs, take both sides seriously). Shuffling cards is ASMR your ancestors prescribed."),
+  q("chill", 0, 5, "The 4-7-8 Nightcap", "Breathe in for 4, hold for 7, out for 8 — eight slow cycles. The long exhale is the brake pedal. Park the day somewhere safe and walk away from the vehicle."),
+  q("chill", 1, 15, "Slow Looking", "Pick one artwork — online or on your wall — and look at it for ten full minutes. Timer on. Museums say most people give art eight seconds. Find out what minute nine reveals."),
+  q("chill", 1, 10, "The Unsent Letter", "Write a short thank-you letter to someone from your past you'll probably never send — a teacher, an old friend, a stranger who helped once. The writing is the gift. Sending is extra credit."),
+  q("chill", 2, 20, "Airplane Mode Staycation", "Phone in airplane mode for 20 minutes — but you can still use it. Offline things only: notes, old photos, that game with no wifi. Relearn what the rectangle does without the internet attached."),
+  q("chill", 0, 10, "Stretch Your Eyes", "Ten minutes of long-distance gazing: find a window, focus on the farthest thing you can see, then middle distance, then near. Repeat slowly. Screen-strained eyes get a spa day too. Blink like you mean it."),
+
+  /* ── wildcard (v1.1) ── */
+  q("wildcard", 1, 15, "The Understudy", "Pick a household object and become its understudy: study its role (doorstop, remote, decorative bowl), shadow it, then perform its job for ten minutes while it rests. Method acting is encouraged."),
+  q("wildcard", 2, 20, "The Parallel Universe Journal", "Write a diary entry from the universe where one small thing went differently — you kept the trombone lessons, you moved to that city. One page minimum. Read it aloud as that version of you."),
+  q("wildcard", 1, 10, "Sports Commentary: Mundane Edition", "Provide live, escalating sports commentary for something extremely boring: water boiling, laundry spinning, a houseplant photosynthesizing. The finale should be DEAFENING."),
+  q("wildcard", 0, 5, "The Villain Monologue", "Deliver a full villain monologue about a petty inconvenience you've recently suffered. Slow clap, window stare, \"you see, the dishwasher and I are not so different.\" Lightning optional."),
+  q("wildcard", 2, 25, "Flat-Pack Theatre", "Write and perform a one-act play where every character is a piece of your furniture. The couch has secrets. The lamp knows too much. The bookshelf saw everything. Run time: five minutes."),
+  q("wildcard", 1, 15, "The Prophecy", "Write three predictions for next month, phrased as ancient prophecy: \"when the third parcel arrives...\" Seal them somewhere safe and set a reminder to score your powers. The oracle business is competitive."),
+  q("wildcard", 2, 15, "Laugh Track Life", "Add your own sitcom sound effects to the next 15 minutes of household life: canned laughter (performed by you), dramatic gasps, applause when anyone enters a room. Tonight's studio audience is ELECTRIC."),
+  q("wildcard", 1, 10, "Customer Service for Objects", "Open a complaints hotline for your possessions. Interview three objects about their working conditions (voice them yourself). Log the tickets. Resolve at least one grievance — the squeaky door gets its oil."),
+];
+
+const LONG_QUESTS = [
+
+  /* Athletic */
+  q("athletic", 2, 120, "The 10K Wander", "Walk or bike until you've covered serious ground — aim for 10,000 steps or an hour-plus ride. Load a podcast or album and let the route surprise you."),
+  q("athletic", 2, 120, "Personal Triathlon", "Design your own three-event triathlon (long walk + stair climbs + dance session, or your own mix). Complete all three legs. Hold a one-person medal ceremony."),
+  q("athletic", 3, 180, "Couch to Trailhead", "Find the nearest proper trail or big park, pack snacks and water, and do a real hike. Summit something, even if it's technically a hill."),
+  q("athletic", 3, 150, "Learn to Juggle. Actually.", "Three balls, full cascade, 20 consecutive catches. It takes a couple of hours of honest practice, and then it's yours for life."),
+  q("athletic", 3, 180, "The Full Home Olympics", "Six events, official scorecards, opening AND closing ceremonies. Invite a competitor or battle your own records. Compose a brief anthem."),
+
+  /* Home */
+  q("home", 2, 180, "The Great Room Reset", "One room, total transformation: declutter, deep clean, rearrange, restyle. Before-and-after photos required. The room should feel like it got a sequel."),
+  q("home", 2, 150, "Wardrobe Reckoning", "Full closet audit: everything out, honest decisions, donate bag filled. Finish with a mini photo lookbook of your five best outfits."),
+  q("home", 3, 240, "The Big Build Day", "Complete one big build in a day: a 1000-piece puzzle, a serious LEGO set, a model kit. Finish what you start. Display the result."),
+  q("home", 2, 180, "Digital Deep Clean", "Inbox to (near) zero, desktop cleared, downloads folder emptied, photos albumized, passwords updated. Your digital house has needed this for years."),
+  q("home", 3, 240, "Build Something Real", "Make one tangible thing today: assemble a shelf, build a planter, repaint a chair, fix the wobbly thing. Sawdust or paint on your hands by sunset."),
+
+  /* Social */
+  q("social", 3, 150, "The Care Package", "Assemble a themed care package for someone — snacks, a note, tiny absurd gifts — and ship it or deliver it. Wildly disproportionate joy per dollar."),
+  q("social", 3, 240, "Host Protocol", "Plan and host something today or tonight: game night, movie night, a proper dinner. Even one guest counts. Snacks are not optional."),
+  q("social", 2, 120, "The Reunion Engine", "Organize a group call or hangout with scattered friends: find a time, wrangle the chat, make it actually happen. Herding cats builds character."),
+  q("social", 3, 120, "Family Archivist", "Properly interview a family member about their life — record the audio, prepare real questions, dig for stories. Label and save the recording. Someday this file is treasure."),
+  q("social", 2, 150, "Good Deed Tour", "One outing, three good deeds: return a cart, donate something, help someone carry a thing, leave an absurd tip. Chaotic good alignment confirmed."),
+
+  /* Brain */
+  q("brain", 2, 180, "One-Day Expert", "Pick any topic and go three sources deep: video, article, podcast. Then teach it — to a friend, a camera, or a patient houseplant — in five minutes flat."),
+  q("brain", 4, 240, "Cube Solved", "Learn to solve a Rubik's cube completely using a beginner method. Hours of practice, one lifetime of casually solving cubes on tables."),
+  q("brain", 3, 240, "The Book Sprint", "Read an entire book today, cover to cover. Pick something short and unputdownable. Phone in another room. Snacks within reach."),
+  q("brain", 2, 180, "Language Bootcamp", "Learn 20 phrases in a new language and hold a tiny scripted conversation with yourself (or a victim... volunteer). Order an imaginary meal flawlessly."),
+  q("brain", 2, 240, "Documentary Double Feature", "Two documentaries, one theme, full dossier: 10 takeaways written down. Emerge insufferably knowledgeable about deep sea creatures or font history."),
+
+  /* Creative */
+  q("creative", 4, 240, "The Short Film", "Write, shoot, and edit a 1-3 minute film on your phone today. Genre of your choice: thriller about lost keys, documentary about the fridge. Credits required."),
+  q("creative", 3, 180, "Songwriter's Day", "Write and record one complete song: verse, chorus, performance into a voice memo. Production quality is irrelevant. Finishing is everything."),
+  q("creative", 3, 180, "The Short Story", "Write a complete story, 1,000+ words, beginning to end, then edit it once. Print it or save it somewhere honored. You made a thing that didn't exist this morning."),
+  q("creative", 2, 180, "Gallery Wall", "Create or curate a real arrangement of art, photos, and objects — then actually hang it. Measure twice. Step back. Whisper \"gallery.\""),
+  q("creative", 4, 240, "Board Game Forge", "Invent a playable board game: rules, board, pieces from household objects. Playtest it at least once. Patch the rules. Name it something legendary."),
+  q("creative", 2, 120, "100 Ideas Marathon", "Write 100 ideas in one sitting: inventions, story plots, business names, anything. No stopping, no judging until 100. Ideas 1-20 are easy. Ideas 80-100 are where the gold lives."),
+
+  /* Outdoors */
+  q("outdoors", 4, 300, "The Microadventure", "Go somewhere within an hour of home that you've never been: a town, a trail, a neighborhood, a beach. Explore properly. Eat something local. Bring back one artifact."),
+  q("outdoors", 2, 150, "Photo Essay: My Neighborhood", "Shoot 30 deliberate photos of your area, then select the best 10 and title the series like an exhibition. You've never actually seen where you live. Fix that."),
+  q("outdoors", 3, 120, "Sunrise Mission", "Be somewhere beautiful when the sun comes up. Yes, the alarm will hurt. The empty streets, the changing light, the smugness — all worth it."),
+  q("outdoors", 2, 150, "The Bench Tour", "Visit five public benches in one outing. Rate each on view, comfort, and vibe. Crown your area's Best Bench with full ceremony."),
+  q("outdoors", 3, 180, "Pilgrimage on Foot", "Pick somewhere meaningful (or delicious) over an hour's walk away, and walk the whole way there. The arrival snack tastes like achievement."),
+
+  /* Kitchen */
+  q("kitchen", 4, 240, "Three-Course Restaurant Night", "Menu written, three courses cooked, plates dressed, table set, service at a fixed time. You are chef, host, and the only five-star review that matters."),
+  q("kitchen", 3, 300, "Bread From Scratch", "Bake a real loaf today: flour, water, salt, yeast, patience. Your home will smell like a bakery and your ancestors will nod approvingly."),
+  q("kitchen", 4, 300, "World Tour Kitchen", "Pick a country whose food you've never cooked. Make three dishes from it in one day. Play music from that country while cooking. Passport not required."),
+  q("kitchen", 3, 180, "Fresh Pasta Day", "Make pasta from scratch — flour, eggs, rolling, the works — plus a sauce worthy of it. Flour on every surface is part of the recipe."),
+  q("kitchen", 2, 180, "Meal Prep Monastery", "Cook four future meals in one calm, methodical session. Label everything like a pro kitchen. Future weeknight-you is weeping with gratitude."),
+
+  /* Chill */
+  q("chill", 2, 180, "Analog Sunday", "Three hours, fully offline: paper books, walks, naps, tea, handwriting. Park your phone with a trusted adult (a drawer). Boredom turns into something better around minute 40."),
+  q("chill", 2, 180, "The Reading Nook Day", "Build the perfect reading nook — blankets, lighting, drinks station — then actually read in it for two-plus hours. Construction AND habitation required."),
+  q("chill", 2, 150, "Spa Sanctum", "A full home-spa afternoon: bath or long shower, mask, warm towels, calm music, zero rushing, herbal something. Operate exclusively in a robe."),
+
+  /* Wildcard */
+  q("wildcard", 4, 240, "The Yes Afternoon", "For four hours, say yes to every reasonable idea, invite, and impulse (legal, affordable, kind). The afternoon will plot its own twist ending."),
+  q("wildcard", 3, 150, "Time Capsule Box", "Build a proper time capsule: artifacts, letters, predictions, today's snack wrapper. Seal it ceremonially. Hide it. Calendar reminder: one year."),
+  q("wildcard", 3, 180, "Quest Architect", "Design a full scavenger hunt with clues for someone else — riddles, locations, a prize at the end. Deploy it and observe your handiwork from a smug distance."),
+  q("wildcard", 2, 300, "24-Frame Day", "Document this entire day in exactly 24 photographs — no more, no less. Choose each frame like film is expensive. Tonight, assemble the mini album and title it."),
+
+  /* ═══════════════════════ v1.1 ADDITIONS ═══════════════════════ */
+
+  /* Athletic */
+  q("athletic", 3, 150, "Skill Tree: Unlock One", "Pick a physical skill you can't do — a cartwheel, a dance combo, a crow pose, the first kickflip motion — and grind honest attempts across the day until you land ONE clean rep. Film the unlock. It's canon now."),
+  q("athletic", 2, 120, "Park Circuit Royale", "Turn a park into your private gym: five stations — bench step-ups, path strides, shadow boxing under a tree, curb balance beam, grand finale sprint — three full rounds. Nod respectfully to confused dog walkers between sets."),
+
+  /* Home */
+  q("home", 3, 200, "The Library of You", "Reorganize ALL your books, games, and media into a system worthy of a small librarian: sections, a featured shelf, a to-read display. Issue yourself a library card. Late fees apply to lent items never returned (you know the ones)."),
+  q("home", 2, 150, "The Five-Fix Crusade", "Fix five tiny broken things that have quietly annoyed you for months: the loose handle, the dead bulb, the squeaky hinge, the drawer that sticks, the picture that hangs crooked. Each repair takes minutes. The peace lasts years."),
+
+  /* Social */
+  q("social", 2, 120, "The Group Time Capsule", "Rally the group chat: everyone contributes one photo, one prediction, and one current obsession. Compile it all into a document or album, timestamp it, and schedule the grand reopening for exactly one year from today."),
+  q("social", 2, 150, "Skill Swap Summit", "Trade skills with a friend for an afternoon: you teach them something for an hour, they teach you something back — juggling for chess openings, an omelette for a song on guitar. Two humans leave with +1 skill each."),
+
+  /* Brain */
+  q("brain", 3, 180, "Chess Bootcamp", "Learn three real chess openings and the principles behind them, then play at least three games against an app or online. Lose gloriously. Understand exactly WHY you lost. That understanding is the win."),
+  q("brain", 2, 150, "The Rabbit Hole Cartographer", "Start at one Wikipedia article and follow pure curiosity for two hours, charting your path as you go. Finish with a hand-drawn map of the expedition and your three best discoveries, presented to whoever is nearest."),
+
+  /* Creative */
+  q("creative", 3, 200, "The Cardboard Masterwork", "Build something genuinely impressive from cardboard: a castle, an arcade cabinet, a wearable suit of armor. Hot glue and hubris. Wear or display the result prominently. Accept all compliments without explanation."),
+  q("creative", 2, 150, "Cover Album Afternoon", "Record lo-fi covers of three songs you love using only what you have: voice, claps, a glass of water, a free app. Mix them, name the EP, design the cover art. Drop it on one (1) trusted listener."),
+
+  /* Outdoors */
+  q("outdoors", 3, 240, "The Transect Walk", "Draw a perfectly straight line on a map through your area, then follow it on foot as faithfully as legally possible for two hours. The line decides what you discover. The line is wise. Trust the line."),
+  q("outdoors", 2, 120, "Operation Green Thumb", "Spend the day starting a tiny garden: herbs on a windowsill, a planter box, three hopeful pots. Soil under your fingernails by sunset, basil on your pasta by next month."),
+
+  /* Kitchen */
+  q("kitchen", 3, 200, "The Soup of Legend", "Make a proper soup or stew from scratch — the kind that simmers for hours and makes the whole home smell like a grandmother's blessing. Fresh bread on the side is not optional. Leftovers become tomorrow's treasure."),
+  q("kitchen", 2, 150, "Dumpling Assembly Line", "Make dumplings, gyoza, pierogi, or empanadas from scratch: the filling, the folding, the meditative assembly line. Freeze a reserve batch. Future-you opens the freezer one bad Tuesday and weeps with gratitude."),
+
+  /* Chill */
+  q("chill", 3, 240, "The Slow Morning Masterclass", "Engineer the perfect slow morning into afternoon: no alarms, a real breakfast, a long walk, a nap with intent, zero productivity. Doing nothing all day ON PURPOSE is an advanced skill. Today you train it."),
+  q("chill", 3, 180, "The Nap Industrial Complex", "Engineer the perfect nap: blackout conditions, the 20-or-90-minute science, the pre-nap coffee experiment (caffeine nap — look it up), the post-nap walk. Treat sleep like a sommelier treats wine. Publish findings."),
+
+  /* Wildcard */
+  q("wildcard", 4, 300, "The Dice Run Your Day", "Write six options each for: morning activity, lunch, afternoon mission, dinner, evening event. Roll a die for every slot and live the results all day. You are no longer the driver. You are merely the vessel."),
+  q("wildcard", 3, 180, "Festival of One", "Invent a holiday, today: name it, decree its three traditions, prepare its official snack, perform its ceremony at sundown. Add it to your calendar as annually recurring. It's real now. Happy [Your Festival] to all who celebrate."),
+];
+
+</script>
+<script>
+"use strict";
+/* ============================================================
+   SideQuest — App Engine
+   ============================================================ */
+
+/* ───────────────────────── tiny helpers ───────────────────────── */
+const $  = (sel, el = document) => el.querySelector(sel);
+const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const dateStr = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+const fmtMins = (m) => (m < 60 ? `~${m} min` : `~${(m / 60) % 1 === 0 ? m / 60 : (m / 60).toFixed(1)} hr`);
+
+const fmtClock = (totalSec) => {
+  const s = Math.max(0, Math.floor(totalSec));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(ss).padStart(2, "0")}` : `${m}:${String(ss).padStart(2, "0")}`;
+};
+
+const fmtDur = (sec) => {
+  if (sec < 60) return `${Math.round(sec)}s`;
+  if (sec < 3600) return `${Math.round(sec / 60)} min`;
+  return `${(sec / 3600).toFixed(1)} hr`;
+};
+
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+function hashStr(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ───────────────────────── constants ───────────────────────── */
+const CATS = {
+  athletic: { icon: "🏃", label: "Athletic" },
+  home:     { icon: "🏠", label: "At Home" },
+  social:   { icon: "💬", label: "Social" },
+  brain:    { icon: "🧠", label: "Brain" },
+  creative: { icon: "🎨", label: "Creative" },
+  outdoors: { icon: "🌿", label: "Outdoors" },
+  kitchen:  { icon: "🍳", label: "Kitchen" },
+  chill:    { icon: "🫧", label: "Chill" },
+  wildcard: { icon: "🎲", label: "Wildcard" },
+};
+const CAT_KEYS = Object.keys(CATS);
+
+const RARITY = [
+  { key: "common",    name: "COMMON",    xp: 10  },
+  { key: "uncommon",  name: "UNCOMMON",  xp: 20  },
+  { key: "rare",      name: "RARE",      xp: 35  },
+  { key: "epic",      name: "EPIC",      xp: 60  },
+  { key: "legendary", name: "LEGENDARY", xp: 100 },
+];
+const RARITY_WEIGHTS = [44, 30, 16, 7, 3];
+const RARITY_COLORS = ["#9aa4b2", "#34d399", "#60a5fa", "#b07aff", "#fbbf24"];
+
+const LEVEL_TITLES = [
+  [1, "Fresh Adventurer"], [2, "Couch Conqueror"], [3, "Curious Wanderer"],
+  [5, "Quest Apprentice"], [7, "Dice Whisperer"], [9, "Boredom Hunter"],
+  [12, "Side Quest Specialist"], [15, "Seasoned Roller"], [18, "Keeper of Streaks"],
+  [22, "Quest Veteran"], [26, "Boredom Slayer"], [30, "Legend in Training"],
+  [35, "Mythic Doer"], [40, "Grandmaster of Whim"], [50, "The Unbored"],
+];
+
+const TAGLINES = [
+  "Boredom doesn't stand a chance.",
+  "Fate has opinions about your afternoon.",
+  "The dice know what you need.",
+  "Adventure is one roll away.",
+  "Your couch will understand.",
+  "Somewhere, a quest is waiting.",
+  "Free time is a resource. Spend it weird.",
+  "Today has a secret level.",
+];
+
+const COMPLETE_QUIPS = [
+  "Quest complete. The guild approves.",
+  "Nicely done, adventurer.",
+  "A rare feat, executed with style.",
+  "EPIC. The bards will sing of this.",
+  "LEGENDARY. Reality bends in respect.",
+];
+
+const ROLL_QUIPS = [
+  "", // common — let the quest speak
+  "A solid find.",
+  "Ooh — a rare one.",
+  "An EPIC quest appears!",
+  "✨ LEGENDARY! The stars align! ✨",
+];
+
+const APP_VERSION = "1.1.0";
+const WHATS_NEW = [
+  ["🎁", "90 brand-new quests", "Every category got fresh side quests AND long quests."],
+  ["🌀", "Twists", "Spice up an active quest with a random modifier for +25% XP."],
+  ["📲", "Install on your phone", "Add to home screen — full-screen app, works offline, auto-updates."],
+  ["🛟", "Safer saves", "Automatic backup copy, storage protection, and copy/paste save transfer."],
+  ["📣", "Share victories", "Brag button on the completion screen."],
+  ["🏅", "4 new achievements", "Including one for surviving a twist."],
+  ["✨", "UI glow-up", "Aurora background, shimmering XP bars, rarity accents, hot-streak flame."],
+];
+
+const TWISTS = [
+  "Do it while humming a theme song you compose on the spot.",
+  "Non-dominant hand leads wherever physically possible.",
+  "Narrate everything you do in third person.",
+  "A dramatic accent must be maintained throughout.",
+  "Finish in 75% of the estimated time. The clock is watching.",
+  "No talking — communicate only in gestures and meaningful looks.",
+  "Your harshest rival is watching. Impress them.",
+  "Alternate every two minutes: theatrical slowness, then blinding speed.",
+  "Invent a catchphrase and use it at least three times.",
+  "You're being filmed for a documentary. Glance at the camera occasionally.",
+  "Soundtrack required — play music that completely mismatches the task.",
+  "Award yourself style points out loud as you go.",
+  "Stay on your toes (literally) whenever you're standing.",
+  "Thank every object you use. Sincerely.",
+  "Do a victory spin after each sub-step.",
+  "You have amnesia about why you started. Rediscover the quest as you go.",
+  "An imaginary apprentice shadows you — teach them as you work.",
+  "Speak only in questions whenever you speak.",
+  "Gravity is 10% stronger today. Move accordingly.",
+  "The floor is wired with sound sensors. Move silently or be detected.",
+  "Hold a one-sided phone call about the quest while doing it.",
+  "Provide your own sound effects, by mouth, for every action.",
+  "End with a formal bow to the room, no matter what happened.",
+  "Your shadow is your coach. Check in with it for feedback twice.",
+];
+
+/* ───────────────────────── quest database ───────────────────────── */
+function buildDb(list, prefix, isLong) {
+  const seen = new Set();
+  return list.map((q, i) => {
+    let id = `${prefix}-${slug(q.title)}`;
+    if (seen.has(id)) id += `-${i}`;
+    seen.add(id);
+    return { ...q, id, long: isLong };
+  });
+}
+const DB_SIDE = buildDb(SIDE_QUESTS, "sq", false);
+const DB_LONG = buildDb(LONG_QUESTS, "lq", true);
+
+/* ───────────────────────── storage / state ───────────────────────── */
+const SAVE_KEY = "sidequest.save.v1";
+let memStore = null; // fallback when localStorage unavailable
+
+function defaults() {
+  return {
+    v: 1,
+    lastVersion: null,   // last APP_VERSION seen — drives the "what's new" modal
+    settings: { theme: "dark", sound: true, motion: "auto" },
+    filters: { cats: [...CAT_KEYS], mode: "side" },
+    player: {
+      xp: 0,
+      completions: [],   // {id,title,cat,rarity,mode,mins,secs,xp,ts,daily,twisted}
+      abandoned: 0,
+      rerolls: 0,
+      totalRolls: 0,
+      shares: 0,
+      backups: 0,
+      lastBackupAt: null,
+      lastBackupNag: 0,
+      streak: { count: 0, last: null, best: 0 },
+      achievements: {},  // id -> ts
+      customs: [],       // {id,title,desc,cat,rarity,mins,long}
+      customsMade: 0,
+      flags: { rolledLegendary: false },
+      lastSeen: [],      // recently rolled quest ids
+      dailyDone: {},     // 'YYYY-MM-DD' -> true
+    },
+    active: null, // {qid,title,desc,cat,rarity,mins,mode,xp,isDaily,dailyFor,custom,startedAt,twist}
+  };
+}
+
+const BAK_KEY = "sidequest.save.v1.bak";
+let isFreshInstall = true;
+let recoveredFromBackup = false;
+
+// main save first; if it's missing or corrupted, fall back to the rolling backup
+function readSaveData() {
+  let raw = null;
+  try { raw = localStorage.getItem(SAVE_KEY); }
+  catch (e) { raw = memStore; }
+  if (raw) {
+    try {
+      const d = JSON.parse(raw);
+      if (d && d.v === 1) return d;
+    } catch (e) { /* corrupted — try the backup */ }
+  }
+  try {
+    const bak = localStorage.getItem(BAK_KEY);
+    if (bak) {
+      const d = JSON.parse(bak);
+      if (d && d.v === 1) { recoveredFromBackup = true; return d; }
+    }
+  } catch (e) { /* no luck */ }
+  return null;
+}
+
+function loadState() {
+  const base = defaults();
+  const data = readSaveData();
+  if (!data) return base;
+  isFreshInstall = false;
+  try {
+    // defensive merge
+    const st = base;
+    st.lastVersion = typeof data.lastVersion === "string" ? data.lastVersion : null;
+    Object.assign(st.settings, data.settings || {});
+    if (Array.isArray(data.filters?.cats)) st.filters.cats = data.filters.cats.filter((c) => CAT_KEYS.includes(c));
+    if (st.filters.cats.length === 0) st.filters.cats = [...CAT_KEYS];
+    if (data.filters?.mode === "long") st.filters.mode = "long";
+    const p = data.player || {};
+    st.player.xp = Math.max(0, Number(p.xp) || 0);
+    st.player.completions = Array.isArray(p.completions) ? p.completions : [];
+    st.player.abandoned = Number(p.abandoned) || 0;
+    st.player.rerolls = Number(p.rerolls) || 0;
+    st.player.totalRolls = Number(p.totalRolls) || 0;
+    st.player.shares = Number(p.shares) || 0;
+    st.player.backups = Number(p.backups) || 0;
+    st.player.lastBackupAt = p.lastBackupAt || null;
+    st.player.lastBackupNag = Number(p.lastBackupNag) || 0;
+    Object.assign(st.player.streak, p.streak || {});
+    st.player.achievements = p.achievements || {};
+    st.player.customs = Array.isArray(p.customs) ? p.customs : [];
+    st.player.customsMade = Number(p.customsMade) || 0;
+    Object.assign(st.player.flags, p.flags || {});
+    st.player.lastSeen = Array.isArray(p.lastSeen) ? p.lastSeen : [];
+    st.player.dailyDone = p.dailyDone || {};
+    st.active = data.active || null;
+    return st;
+  } catch (e) {
+    return base;
+  }
+}
+
+let storageWarned = false;
+function save() {
+  const json = JSON.stringify(state);
+  try { localStorage.setItem(SAVE_KEY, json); }
+  catch (e) {
+    memStore = json;
+    if (!storageWarned) { storageWarned = true; showToast("⚠️ Couldn't save — progress is temporary in this browser"); }
+  }
+}
+
+let state = loadState();
+
+/* ───────────────────────── leveling ───────────────────────── */
+const needFor = (lvl) => 100 + (lvl - 1) * 60;
+function levelInfo(xp) {
+  let lvl = 1, rem = xp;
+  while (rem >= needFor(lvl)) { rem -= needFor(lvl); lvl++; }
+  return { lvl, into: rem, need: needFor(lvl) };
+}
+function titleFor(lvl) {
+  let t = LEVEL_TITLES[0][1];
+  for (const [min, title] of LEVEL_TITLES) if (lvl >= min) t = title;
+  return t;
+}
+
+/* ───────────────────────── quest pool & rolling ───────────────────────── */
+function allQuests(mode) {
+  const official = mode === "long" ? DB_LONG : DB_SIDE;
+  const customs = state.player.customs.filter((c) => !!c.long === (mode === "long"))
+    .map((c) => ({ ...c, custom: true }));
+  return official.concat(customs);
+}
+
+function questPool() {
+  const cats = state.filters.cats;
+  return allQuests(state.filters.mode).filter((q) => cats.includes(q.cat));
+}
+
+function rollablePool() {
+  const pool = questPool();
+  if (pool.length === 0) return pool;
+  const recent = new Set(state.player.lastSeen);
+  const cutoff = Date.now() - 5 * 86400000;
+  for (const c of state.player.completions) if (c.ts >= cutoff) recent.add(c.id);
+  const filtered = pool.filter((q) => !recent.has(q.id));
+  return filtered.length >= 3 ? filtered : pool;
+}
+
+function pickQuest(pool) {
+  const tiers = [];
+  for (let r = 0; r < 5; r++) {
+    const t = pool.filter((q) => q.rarity === r);
+    if (t.length) tiers.push({ r, t, w: RARITY_WEIGHTS[r] });
+  }
+  if (!tiers.length) return null;
+  let total = 0;
+  for (const x of tiers) total += x.w;
+  let roll = Math.random() * total;
+  for (const x of tiers) {
+    roll -= x.w;
+    if (roll < 0) return x.t[Math.floor(Math.random() * x.t.length)];
+  }
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function questXp(q, mode, isDaily) {
+  let xp = RARITY[q.rarity].xp * (mode === "long" ? 3 : 1);
+  if (isDaily) xp = Math.round(xp * 1.5);
+  return xp;
+}
+
+function rememberSeen(id) {
+  const ls = state.player.lastSeen;
+  const ix = ls.indexOf(id);
+  if (ix !== -1) ls.splice(ix, 1);
+  ls.push(id);
+  while (ls.length > 10) ls.shift();
+}
+
+/* ───────────────────────── daily quest ───────────────────────── */
+function dailyQuest(date = dateStr()) {
+  const pool = [...DB_SIDE].sort((a, b) => (a.id < b.id ? -1 : 1));
+  const rng = mulberry32(hashStr("sidequest-daily-" + date));
+  return pool[Math.floor(rng() * pool.length)];
+}
+
+/* ───────────────────────── streak ───────────────────────── */
+function bumpStreak(now = new Date()) {
+  const s = state.player.streak;
+  const today = dateStr(now);
+  if (s.last === today) return;
+  const yest = dateStr(new Date(now.getTime() - 86400000));
+  s.count = s.last === yest ? s.count + 1 : 1;
+  s.last = today;
+  s.best = Math.max(s.best, s.count);
+}
+function displayStreak() {
+  const s = state.player.streak;
+  if (!s.last) return 0;
+  const today = dateStr();
+  const yest = dateStr(new Date(Date.now() - 86400000));
+  return s.last === today || s.last === yest ? s.count : 0;
+}
+
+/* ───────────────────────── achievements ───────────────────────── */
+const ACHIEVEMENTS = [
+  { id: "first-quest",    icon: "🎯", name: "First Steps",        desc: "Complete your first quest",                 test: (c) => c.total >= 1 },
+  { id: "ten-quests",     icon: "⚔️", name: "Getting Hooked",     desc: "Complete 10 quests",                        test: (c) => c.total >= 10 },
+  { id: "fifty-quests",   icon: "🛡️", name: "Quest Machine",      desc: "Complete 50 quests",                        test: (c) => c.total >= 50 },
+  { id: "hundred-quests", icon: "👑", name: "Centurion",          desc: "Complete 100 quests",                       test: (c) => c.total >= 100 },
+  { id: "first-legend",   icon: "🌟", name: "Jackpot",            desc: "Roll a legendary quest",                    test: (c) => c.rolledLegendary },
+  { id: "legend-slayer",  icon: "🏆", name: "Legend Slayer",      desc: "Complete a legendary quest",                test: (c) => c.legendaryDone },
+  { id: "daily-first",    icon: "📅", name: "Daily Devotee",      desc: "Complete a daily quest",                    test: (c) => c.dailyDone },
+  { id: "streak-3",       icon: "🔥", name: "Kindling",           desc: "Reach a 3-day streak",                      test: (c) => c.bestStreak >= 3 },
+  { id: "streak-7",       icon: "⚡", name: "On Fire",            desc: "Reach a 7-day streak",                      test: (c) => c.bestStreak >= 7 },
+  { id: "streak-30",      icon: "☄️", name: "Unstoppable",        desc: "Reach a 30-day streak",                     test: (c) => c.bestStreak >= 30 },
+  { id: "long-hauler",    icon: "🗻", name: "Long Hauler",        desc: "Complete a long quest",                     test: (c) => c.longDone },
+  { id: "well-rounded",   icon: "🧭", name: "Well-Rounded",       desc: "Complete a quest in every category",        test: (c) => c.allCats },
+  { id: "specialist",     icon: "🎓", name: "The Specialist",     desc: "Complete 15 quests in one category",        test: (c) => c.maxCat >= 15 },
+  { id: "night-owl",      icon: "🦉", name: "Night Owl",          desc: "Complete a quest between 10pm and 4am",     test: (c) => c.nightOwl },
+  { id: "early-bird",     icon: "🐦", name: "Early Bird",         desc: "Complete a quest between 5am and 8am",      test: (c) => c.earlyBird },
+  { id: "indecisive",     icon: "🎲", name: "Indecisive",         desc: "Reroll 25 times (lifetime)",                test: (c) => c.rerolls >= 25 },
+  { id: "architect",      icon: "🏗️", name: "Quest Architect",    desc: "Create a custom quest",                     test: (c) => c.customsMade >= 1 },
+  { id: "retreat",        icon: "🏳️", name: "Tactical Retreat",   desc: "Abandon a quest (it happens)",              test: (c) => c.abandoned >= 1 },
+  { id: "level-5",        icon: "⭐", name: "Rising Star",        desc: "Reach level 5",                             test: (c) => c.level >= 5 },
+  { id: "level-10",       icon: "💫", name: "Double Digits",      desc: "Reach level 10",                            test: (c) => c.level >= 10 },
+  { id: "marathon-day",   icon: "🌞", name: "Marathon Day",       desc: "Complete 5 quests in a single day",         test: (c) => c.maxDay >= 5 },
+  { id: "comeback",       icon: "🌱", name: "The Comeback",       desc: "Return to questing after 7+ days away",     test: (c) => c.comeback },
+  { id: "plot-twist",     icon: "🌀", name: "Plot Twist",         desc: "Complete a twisted quest",                  test: (c) => c.twisted >= 1 },
+  { id: "twist-5",        icon: "🌪️", name: "Chaos Theory",       desc: "Complete 5 twisted quests",                 test: (c) => c.twisted >= 5 },
+  { id: "backup-1",       icon: "🛟", name: "Save Scummer",       desc: "Back up your save (Settings → Export)",     test: (c) => c.backups >= 1 },
+  { id: "share-1",        icon: "📣", name: "Town Crier",         desc: "Share a quest victory",                     test: (c) => c.shares >= 1 },
+];
+
+function achievementCtx() {
+  const p = state.player;
+  const comps = p.completions;
+  const byCat = {}, byDay = {};
+  let nightOwl = false, earlyBird = false, legendaryDone = false, longDone = false, dailyDoneAny = false, comeback = false;
+  let prevTs = null;
+  for (const c of comps) {
+    byCat[c.cat] = (byCat[c.cat] || 0) + 1;
+    const day = dateStr(new Date(c.ts));
+    byDay[day] = (byDay[day] || 0) + 1;
+    const h = new Date(c.ts).getHours();
+    if (h >= 22 || h < 4) nightOwl = true;
+    if (h >= 5 && h < 8) earlyBird = true;
+    if (c.rarity === 4) legendaryDone = true;
+    if (c.mode === "long") longDone = true;
+    if (c.daily) dailyDoneAny = true;
+    if (prevTs !== null && c.ts - prevTs >= 7 * 86400000) comeback = true;
+    prevTs = c.ts;
+  }
+  return {
+    total: comps.length,
+    byCat,
+    maxCat: Math.max(0, ...Object.values(byCat)),
+    maxDay: Math.max(0, ...Object.values(byDay)),
+    allCats: CAT_KEYS.every((k) => byCat[k] > 0),
+    nightOwl, earlyBird, legendaryDone, longDone, comeback,
+    dailyDone: dailyDoneAny,
+    bestStreak: p.streak.best,
+    rolledLegendary: p.flags.rolledLegendary,
+    rerolls: p.rerolls,
+    abandoned: p.abandoned,
+    customsMade: p.customsMade,
+    level: levelInfo(p.xp).lvl,
+    twisted: comps.filter((c) => c.twisted).length,
+    shares: p.shares || 0,
+    backups: p.backups || 0,
+  };
+}
+
+function checkAchievements({ silent = false } = {}) {
+  const ctx = achievementCtx();
+  const fresh = [];
+  for (const a of ACHIEVEMENTS) {
+    if (!state.player.achievements[a.id] && a.test(ctx)) {
+      state.player.achievements[a.id] = Date.now();
+      fresh.push(a);
+    }
+  }
+  if (fresh.length) {
+    save();
+    if (!silent) {
+      for (const a of fresh) showToast(`${a.icon} Achievement unlocked — ${a.name}!`, "gold");
+      sAchieve();
+    }
+  }
+  return fresh;
+}
+
+/* ───────────────────────── audio ───────────────────────── */
+let actx = null;
+function ac() {
+  if (!state.settings.sound) return null;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  } catch (e) { return null; }
+}
+function tone(freq, dur = 0.08, type = "triangle", vol = 0.1, delay = 0) {
+  const c = ac();
+  if (!c) return;
+  try {
+    const t0 = c.currentTime + delay;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  } catch (e) { /* audio is a luxury, not a right */ }
+}
+const sClick = () => tone(520, 0.05, "sine", 0.05);
+const sTick = () => tone(680 + Math.random() * 160, 0.03, "square", 0.025);
+function sReveal(r) {
+  const seqs = [
+    [392, 494],
+    [392, 494, 587],
+    [440, 554, 659],
+    [466, 587, 698, 932],
+    [523, 659, 784, 1047, 1319],
+  ];
+  seqs[r].forEach((f, i) => tone(f, 0.14, "triangle", 0.09, i * 0.08));
+}
+const sComplete = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, "triangle", 0.1, i * 0.07));
+const sAchieve = () => [880, 1175].forEach((f, i) => tone(f, 0.18, "sine", 0.08, i * 0.1));
+const sLevelUp = () => [523, 659, 784, 988, 1319].forEach((f, i) => tone(f, 0.2, "triangle", 0.1, i * 0.09));
+const sTwist = () => [440, 587, 740, 587].forEach((f, i) => tone(f, 0.1, "sine", 0.07, i * 0.055));
+
+/* haptics — a tiny rumble on phones, skipped under reduced motion */
+function buzz(pattern) {
+  try { if (navigator.vibrate && !reducedMotion()) navigator.vibrate(pattern); } catch (e) { /* shrug */ }
+}
+
+/* ───────────────────────── motion / theme ───────────────────────── */
+const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+const prefersLight = window.matchMedia("(prefers-color-scheme: light)");
+function reducedMotion() {
+  return state.settings.motion === "reduced" || (state.settings.motion === "auto" && prefersReduced.matches);
+}
+function applyTheme() {
+  const t = state.settings.theme === "system" ? (prefersLight.matches ? "light" : "dark") : state.settings.theme;
+  document.documentElement.setAttribute("data-theme", t);
+  const meta = $('meta[name="theme-color"]');
+  if (meta) meta.content = t === "light" ? "#eef1f8" : "#07090e";
+}
+function applyMotion() {
+  document.documentElement.setAttribute("data-motion", reducedMotion() ? "reduced" : "full");
+}
+prefersLight.addEventListener?.("change", () => { if (state.settings.theme === "system") applyTheme(); });
+prefersReduced.addEventListener?.("change", applyMotion);
+
+/* ───────────────────────── confetti ───────────────────────── */
+const confetti = (() => {
+  const canvas = $("#confetti");
+  const ctx = canvas.getContext("2d");
+  let parts = [], raf = null, W = 0, H = 0, dpr = 1;
+  function resize() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = canvas.width = Math.floor(innerWidth * dpr);
+    H = canvas.height = Math.floor(innerHeight * dpr);
+    canvas.style.width = innerWidth + "px";
+    canvas.style.height = innerHeight + "px";
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    parts = parts.filter((p) => p.life > 0 && p.y < H + 40);
+    if (!parts.length) { raf = null; return; }
+    for (const p of parts) {
+      p.vy += 0.12 * dpr;
+      p.x += p.vx; p.y += p.vy;
+      p.rot += p.vr; p.life -= 1;
+      const alpha = Math.min(1, p.life / 30);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      if (p.shape === 0) ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      else { ctx.beginPath(); ctx.arc(0, 0, p.size / 2, 0, 7); ctx.fill(); }
+      ctx.restore();
+    }
+    raf = requestAnimationFrame(loop);
+  }
+  function burst(n = 80, colors = ["#7c5cff", "#21c2ff", "#34d399", "#fbbf24", "#fb7185"], yFrac = 0.38) {
+    if (reducedMotion()) return;
+    const cx = W / 2, cy = H * yFrac;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = (2 + Math.random() * 7) * dpr;
+      parts.push({
+        x: cx, y: cy,
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3 * dpr,
+        size: (4 + Math.random() * 6) * dpr,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
+        life: 70 + Math.random() * 50,
+        shape: Math.random() < 0.7 ? 0 : 1,
+      });
+    }
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+  return { burst };
+})();
+
+/* ───────────────────────── toasts ───────────────────────── */
+function showToast(msg, kind = "") {
+  const box = $("#toasts");
+  const el = document.createElement("div");
+  el.className = `toast ${kind}`;
+  el.innerHTML = esc(msg);
+  box.appendChild(el);
+  while (box.children.length > 3) box.firstElementChild.remove();
+  setTimeout(() => {
+    el.classList.add("out");
+    setTimeout(() => el.remove(), 350);
+  }, 3400);
+}
+
+/* ───────────────────────── modals ───────────────────────── */
+function openModal(html, { dismissable = true } = {}) {
+  const root = $("#modal-root");
+  root.innerHTML = `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  const bd = root.firstElementChild;
+  if (dismissable) bd.addEventListener("mousedown", (e) => { if (e.target === bd) closeModal(); });
+  const focusable = bd.querySelector("button, input, select, textarea");
+  if (focusable) setTimeout(() => focusable.focus(), 60);
+  return bd.querySelector(".modal");
+}
+function closeModal() { $("#modal-root").innerHTML = ""; }
+const modalOpen = () => !!$("#modal-root").firstElementChild;
+
+/* ───────────────────────── header ───────────────────────── */
+function renderHeader() {
+  const li = levelInfo(state.player.xp);
+  $("#hdr-level").innerHTML = `LV <span>${li.lvl}</span>`;
+  $("#hdr-level").title = `${titleFor(li.lvl)} — ${li.into.toLocaleString()} / ${li.need.toLocaleString()} XP to next level`;
+  const streak = displayStreak();
+  const el = $("#hdr-streak");
+  el.textContent = `🔥 ${streak}`;
+  el.classList.toggle("cold", streak === 0);
+  el.classList.toggle("hot", streak > 0 && state.player.streak.last === dateStr());
+  el.title = streak ? `${streak}-day streak — complete a quest daily to keep it alive` : "Complete a quest today to start a streak";
+  $("#hdr-xpline").style.transform = `scaleX(${Math.min(1, li.into / li.need)})`;
+}
+
+/* ───────────────────────── home view ───────────────────────── */
+const uiHome = { phase: "idle", rolled: null, rolling: false };
+
+function questMetaHTML(q, xp) {
+  return `<div class="qc-meta">
+    <span>⏱ ${fmtMins(q.mins)}</span>
+    <span class="xp">✦ ${xp.toLocaleString()} XP</span>
+  </div>`;
+}
+function questTagsHTML(q, { daily = false } = {}) {
+  const c = CATS[q.cat] || { icon: "❔", label: q.cat };
+  let tags = `<span class="cat-tag">${c.icon} ${c.label}</span>`;
+  if (q.long) tags += `<span class="mini-tag long">⏳ LONG</span>`;
+  if (daily) tags += `<span class="mini-tag daily">☀️ DAILY</span>`;
+  if (q.custom) tags += `<span class="mini-tag custom">✦ CUSTOM</span>`;
+  return `<div class="tag-row">${tags}</div>`;
+}
+
+function renderHome() {
+  const v = $("#view-home");
+  const mode = state.filters.mode;
+  const pool = questPool();
+
+  // active quest takes over the whole home view
+  if (state.active) {
+    const a = state.active;
+    const worth = Math.round(a.xp * (a.twist ? 1.25 : 1));
+    const twistHtml = a.twist
+      ? `<div class="twist-box"><span class="tw-ico">🌀</span><div><b>TWISTED · +25% XP</b><span>${esc(a.twist)}</span></div></div>`
+      : `<button class="btn-twist" id="btn-twist" title="A random twist gets added to this quest — no take-backs">🌀 Add a Twist <span>+25% XP</span></button>`;
+    v.innerHTML = `
+      <div class="roll-stage">
+        <div class="quest-card r${a.rarity}">
+          <div class="active-eyebrow"><span class="dot"></span> QUEST IN PROGRESS</div>
+          <div class="qc-top">
+            <span class="rarity-tag">${RARITY[a.rarity].name}</span>
+            ${questTagsHTML(a, { daily: a.isDaily })}
+          </div>
+          <h2 class="qc-title">${esc(a.title)}</h2>
+          <p class="qc-desc">${esc(a.desc)}</p>
+          <div class="timer" id="timer">0:00</div>
+          <div class="timer-sub">estimate ${fmtMins(a.mins)} · worth <b>${worth.toLocaleString()} XP</b>${a.twist ? ` <span class="tw-mult">🌀 ×1.25</span>` : ""}</div>
+          ${twistHtml}
+          <div class="qc-actions">
+            <button class="btn good grow" id="btn-complete">✓ Complete Quest</button>
+            <button class="btn danger-ghost" id="btn-abandon">Abandon</button>
+          </div>
+        </div>
+      </div>`;
+    $("#btn-complete").addEventListener("click", completeActive);
+    $("#btn-abandon").addEventListener("click", confirmAbandon);
+    $("#btn-twist")?.addEventListener("click", addTwist);
+    tickTimer();
+    return;
+  }
+
+  // top controls
+  const today = dateStr();
+  const daily = dailyQuest(today);
+  const dailyDone = !!state.player.dailyDone[today];
+  const dailyXp = questXp(daily, "side", true);
+
+  let dailyHtml;
+  if (dailyDone) {
+    dailyHtml = `<div class="daily-done">☀️ <span>Daily quest complete — <b>+50% XP claimed</b>. A new one arrives tomorrow.</span></div>`;
+  } else {
+    dailyHtml = `
+      <div class="daily-card">
+        <div class="daily-eyebrow"><span>☀️ DAILY QUEST</span><span class="bonus">+50% XP</span></div>
+        <div class="daily-title">${esc(daily.title)}</div>
+        <div class="daily-desc">${esc(daily.desc)}</div>
+        <div class="daily-row">
+          <div class="daily-meta"><span>⏱ ${fmtMins(daily.mins)}</span><span style="color:var(--gold)">✦ ${dailyXp} XP</span></div>
+          <button class="btn primary small" id="btn-daily">Accept</button>
+        </div>
+      </div>`;
+  }
+
+  const chipsHtml = `
+    <div class="chips" id="cat-chips">
+      <button class="chip ${state.filters.cats.length === CAT_KEYS.length ? "on" : ""}" data-cat="__all">✨ All</button>
+      ${CAT_KEYS.map((k) => `<button class="chip ${state.filters.cats.includes(k) ? "on" : ""}" data-cat="${k}">${CATS[k].icon} ${CATS[k].label}</button>`).join("")}
+    </div>
+    <div class="pool-note">${pool.length.toLocaleString()} quest${pool.length === 1 ? "" : "s"} in your pool</div>`;
+
+  const segHtml = `
+    <div class="seg" role="tablist">
+      <button class="seg-btn ${mode === "side" ? "active" : ""}" data-mode="side">⚡ Side Quest</button>
+      <button class="seg-btn ${mode === "long" ? "active" : ""}" data-mode="long">🗻 Long Quest</button>
+    </div>
+    <div class="seg-caption">${mode === "side" ? "Quick hits — most take under an hour" : "Epics — settle in, these take a few hours (3× XP)"}</div>`;
+
+  // stage content by phase
+  let stageHtml;
+  if (pool.length === 0) {
+    stageHtml = `
+      <div class="empty">
+        <div class="glyph">🕸️</div>
+        <h3>No quests match your filters</h3>
+        <p>Loosen the filters, adventurer. The quests are out there.</p>
+        <button class="btn primary" id="btn-select-all">Select all categories</button>
+      </div>`;
+  } else if (uiHome.phase === "rolled" && uiHome.rolled) {
+    const q = uiHome.rolled;
+    const xp = questXp(q, mode, false);
+    const quip = ROLL_QUIPS[q.rarity];
+    stageHtml = `
+      ${quip ? `<div class="pool-note" style="font-size:13px;color:${RARITY_COLORS[q.rarity]};font-weight:600;margin-bottom:10px">${quip}</div>` : ""}
+      <div class="quest-card r${q.rarity}" id="rolled-card">
+        <div class="qc-top">
+          <span class="rarity-tag">${RARITY[q.rarity].name}</span>
+          ${questTagsHTML(q)}
+        </div>
+        <h2 class="qc-title">${esc(q.title)}</h2>
+        <p class="qc-desc">${esc(q.desc)}</p>
+        ${questMetaHTML(q, xp)}
+        <div class="qc-actions">
+          <button class="btn primary grow" id="btn-accept">Accept Quest</button>
+          <button class="btn" id="btn-reroll">⟳ Reroll</button>
+        </div>
+      </div>`;
+  } else {
+    stageHtml = `
+      <div class="roll-hero">
+        <svg class="big-d20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"/><path d="M12 2l5 12H7l5-12z"/><path d="M3.5 7L7 14m13.5-7L17 14M12 22l-5-8m5 8l5-8"/>
+        </svg>
+        <h2>What will fate assign?</h2>
+        <p>${TAGLINES[Math.floor(Math.random() * TAGLINES.length)]}</p>
+        <button class="roll-btn" id="btn-roll">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"/><path d="M12 2l5 12H7l5-12z"/>
+          </svg>
+          ROLL
+        </button>
+        <div class="roll-hint">or press <kbd>Space</kbd></div>
+      </div>`;
+  }
+
+  v.innerHTML = `${dailyHtml}${segHtml}${chipsHtml}<div class="roll-stage" id="roll-stage">${stageHtml}</div>`;
+
+  // bind
+  $("#btn-daily")?.addEventListener("click", () => acceptQuest(daily, { isDaily: true }));
+  $("#btn-roll")?.addEventListener("click", doRoll);
+  $("#btn-select-all")?.addEventListener("click", () => { state.filters.cats = [...CAT_KEYS]; save(); renderHome(); sClick(); });
+  $("#btn-accept")?.addEventListener("click", () => acceptQuest(uiHome.rolled));
+  $("#btn-reroll")?.addEventListener("click", () => { state.player.rerolls++; save(); checkAchievements(); doRoll(); });
+  $$("#cat-chips .chip").forEach((chip) =>
+    chip.addEventListener("click", () => toggleCat(chip.dataset.cat, chip))
+  );
+  $$(".seg-btn", v).forEach((b) =>
+    b.addEventListener("click", () => {
+      if (state.filters.mode !== b.dataset.mode) {
+        state.filters.mode = b.dataset.mode;
+        uiHome.phase = "idle"; uiHome.rolled = null;
+        save(); sClick(); renderHome();
+      }
+    })
+  );
+}
+
+function toggleCat(cat, chipEl) {
+  const f = state.filters;
+  if (cat === "__all") {
+    f.cats = [...CAT_KEYS];
+  } else if (f.cats.includes(cat)) {
+    if (f.cats.length === 1) {
+      chipEl.classList.add("wiggle");
+      setTimeout(() => chipEl.classList.remove("wiggle"), 450);
+      showToast("Keep at least one category — the dice need something to work with");
+      return;
+    }
+    f.cats = f.cats.filter((c) => c !== cat);
+  } else {
+    f.cats.push(cat);
+  }
+  uiHome.phase = "idle"; uiHome.rolled = null;
+  save(); sClick(); renderHome();
+}
+
+/* ── rolling ── */
+function doRoll() {
+  if (uiHome.rolling || state.active) return;
+  const pool = rollablePool();
+  if (!pool.length) { renderHome(); return; }
+  const q = pickQuest(pool);
+  if (!q) return;
+  uiHome.rolling = true;
+  state.player.totalRolls++;
+  rememberSeen(q.id);
+  save();
+
+  const stage = $("#roll-stage");
+  const reveal = () => {
+    uiHome.rolling = false;
+    uiHome.phase = "rolled";
+    uiHome.rolled = q;
+    if (q.rarity === 4 && !state.player.flags.rolledLegendary) {
+      state.player.flags.rolledLegendary = true;
+      save();
+    }
+    renderHome();
+    checkAchievements();
+    sReveal(q.rarity);
+    buzz(q.rarity >= 3 ? [14, 70, 24] : 10);
+    if (q.rarity === 4) confetti.burst(120, ["#fbbf24", "#fde68a", "#f59e0b", "#fff7ed"]);
+    else if (q.rarity === 3) confetti.burst(50, ["#b07aff", "#7c5cff", "#e9d5ff"]);
+  };
+
+  if (reducedMotion() || !stage) { reveal(); return; }
+
+  // shuffle animation
+  const names = questPool().map((x) => x.title);
+  stage.innerHTML = `
+    <div class="quest-card shuffling">
+      <div class="qc-top"><span class="rarity-tag" style="opacity:.45">ROLLING…</span></div>
+      <h2 class="qc-title" id="shuffle-title">${esc(names[0] || "…")}</h2>
+      <div class="shuffle-lines"><i></i><i></i></div>
+    </div>`;
+  const titleEl = $("#shuffle-title");
+  let n = 0;
+  const iv = setInterval(() => {
+    n++;
+    if (titleEl) titleEl.textContent = names[Math.floor(Math.random() * names.length)] || "…";
+    if (n % 2 === 0) sTick();
+    if (n >= 14) { clearInterval(iv); reveal(); }
+  }, 75);
+}
+
+/* ── accept / complete / abandon ── */
+function acceptQuest(q, { isDaily = false } = {}) {
+  if (!q || state.active) return;
+  const mode = q.long ? "long" : "side";
+  state.active = {
+    qid: q.id,
+    title: q.title,
+    desc: q.desc,
+    cat: q.cat,
+    rarity: q.rarity,
+    mins: q.mins,
+    long: !!q.long,
+    custom: !!q.custom,
+    mode,
+    isDaily,
+    dailyFor: isDaily ? dateStr() : null,
+    xp: questXp(q, mode, isDaily),
+    startedAt: Date.now(),
+  };
+  uiHome.phase = "idle"; uiHome.rolled = null;
+  save(); sClick(); renderHome();
+}
+
+function completeActive() {
+  const a = state.active;
+  if (!a) return;
+  const now = new Date();
+  const prevLevel = levelInfo(state.player.xp).lvl;
+  const gained = Math.round(a.xp * (a.twist ? 1.25 : 1));
+
+  state.player.completions.push({
+    id: a.qid, title: a.title, cat: a.cat, rarity: a.rarity,
+    mode: a.mode, mins: a.mins,
+    secs: Math.round((Date.now() - a.startedAt) / 1000),
+    xp: gained, ts: Date.now(), daily: !!a.isDaily, twisted: !!a.twist,
+  });
+  bumpStreak(now);
+  state.player.xp += gained;
+  if (a.isDaily && a.dailyFor) state.player.dailyDone[a.dailyFor] = true;
+  const shareInfo = { title: a.title, rarity: a.rarity, gained, twisted: !!a.twist };
+  state.active = null;
+  save();
+
+  const li = levelInfo(state.player.xp);
+  const leveledUp = li.lvl > prevLevel;
+  const fresh = checkAchievements({ silent: true });
+
+  renderHeader();
+  renderHome();
+  sComplete();
+  buzz([12, 50, 12]);
+  if (leveledUp) { sLevelUp(); confetti.burst(140); }
+  else confetti.burst(70, [RARITY_COLORS[a.rarity], "#7c5cff", "#21c2ff"]);
+
+  const quip = COMPLETE_QUIPS[a.rarity];
+  const glyphs = ["✅", "🎉", "💎", "🟣", "🌟"];
+  const levelBlock = leveledUp
+    ? `<div class="cm-level-block up">
+         <div class="cm-lv-label up">LEVEL UP!</div>
+         <div class="cm-lv-title">Level ${li.lvl} — ${titleFor(li.lvl)}</div>
+         <div class="xpbar"><div style="width:${Math.round((li.into / li.need) * 100)}%"></div></div>
+       </div>`
+    : `<div class="cm-level-block">
+         <div class="cm-lv-label">LEVEL ${li.lvl} · ${esc(titleFor(li.lvl))}</div>
+         <div class="xpbar"><div style="width:${Math.round((li.into / li.need) * 100)}%"></div></div>
+         <div style="font-size:11.5px;color:var(--text-faint);margin-top:6px">${li.into.toLocaleString()} / ${li.need.toLocaleString()} XP</div>
+       </div>`;
+  const achBlocks = fresh.map((f) =>
+    `<div class="cm-ach"><span class="ico">${f.icon}</span><div><b>${esc(f.name)}</b><span>${esc(f.desc)}</span></div></div>`
+  ).join("");
+
+  openModal(`
+    <div class="cm-center">
+      <div class="cm-glyph">${glyphs[a.rarity]}</div>
+      <div class="cm-xp">+${gained.toLocaleString()} XP</div>
+      ${a.twist ? `<div class="cm-twist">🌀 Twist honored — includes +${(gained - a.xp).toLocaleString()} bonus XP</div>` : ""}
+      <div class="cm-quip">${quip}</div>
+    </div>
+    ${levelBlock}
+    ${achBlocks}
+    <div class="m-actions">
+      <button class="btn" id="cm-share">📣 Share</button>
+      <button class="btn primary grow" id="cm-ok">Onward</button>
+    </div>`);
+  $("#cm-ok").addEventListener("click", closeModal);
+  $("#cm-share").addEventListener("click", () => shareVictory(shareInfo));
+}
+
+/* ── twists ── */
+function addTwist() {
+  const a = state.active;
+  if (!a || a.twist) return;
+  a.twist = TWISTS[Math.floor(Math.random() * TWISTS.length)];
+  save();
+  sTwist();
+  buzz(14);
+  renderHome();
+  showToast("🌀 The twist is binding. +25% XP on completion.");
+}
+
+/* ── sharing ── */
+async function shareVictory(d) {
+  const li = levelInfo(state.player.xp);
+  const text = `🎲 SideQuest complete: "${d.title}" (${RARITY[d.rarity].name}${d.twisted ? " + twist 🌀" : ""}) +${d.gained.toLocaleString()} XP — Level ${li.lvl} ${titleFor(li.lvl)}, ${state.player.completions.length} quests down.`;
+  let shared = false;
+  if (navigator.share) {
+    try { await navigator.share({ text }); shared = true; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  if (!shared) {
+    if (await copyTextToClipboard(text)) {
+      showToast("📋 Copied — paste your glory anywhere");
+      shared = true;
+    } else {
+      showToast("Sharing isn't available in this browser");
+    }
+  }
+  if (shared) {
+    state.player.shares++;
+    save();
+    checkAchievements();
+  }
+}
+
+function confirmAbandon() {
+  openModal(`
+    <h3>Abandon quest?</h3>
+    <p class="m-desc">No XP, no judgment. The quest returns to the wild, ready to be rolled another day.</p>
+    <div class="m-actions">
+      <button class="btn grow" id="ab-no">Keep questing</button>
+      <button class="btn danger-ghost" id="ab-yes">Abandon</button>
+    </div>`);
+  $("#ab-no").addEventListener("click", closeModal);
+  $("#ab-yes").addEventListener("click", () => {
+    state.player.abandoned++;
+    state.active = null;
+    save();
+    closeModal();
+    renderHome();
+    checkAchievements();
+    showToast("🏳️ Quest abandoned. The villagers will cope.");
+  });
+}
+
+/* ── timer ── */
+function tickTimer() {
+  const a = state.active;
+  if (!a) return;
+  const el = $("#timer");
+  if (el) el.textContent = fmtClock((Date.now() - a.startedAt) / 1000);
+}
+setInterval(tickTimer, 1000);
+
+/* ───────────────────────── log view ───────────────────────── */
+function renderLog() {
+  const v = $("#view-log");
+  const p = state.player;
+  const comps = [...p.completions].sort((a, b) => b.ts - a.ts);
+  const totalSecs = p.completions.reduce((s, c) => s + (c.secs || 0), 0);
+  const legends = p.completions.filter((c) => c.rarity === 4).length;
+
+  const stats = `
+    <div class="stat-grid">
+      <div class="stat-card"><div class="num grad">${p.completions.length.toLocaleString()}</div><div class="lbl">QUESTS DONE</div></div>
+      <div class="stat-card"><div class="num grad">${p.xp.toLocaleString()}</div><div class="lbl">TOTAL XP</div></div>
+      <div class="stat-card"><div class="num">🔥 ${displayStreak()}</div><div class="lbl">STREAK</div></div>
+      <div class="stat-card"><div class="num">${p.streak.best}</div><div class="lbl">BEST STREAK</div></div>
+      <div class="stat-card"><div class="num">${totalSecs ? fmtDur(totalSecs) : "0 min"}</div><div class="lbl">TIME QUESTING</div></div>
+      <div class="stat-card"><div class="num" style="color:var(--gold)">${legends}</div><div class="lbl">LEGENDARIES</div></div>
+    </div>`;
+
+  // category bars
+  const byCat = {};
+  for (const c of p.completions) byCat[c.cat] = (byCat[c.cat] || 0) + 1;
+  const maxCat = Math.max(1, ...Object.values(byCat));
+  const bars = CAT_KEYS.filter((k) => byCat[k]).sort((a, b) => byCat[b] - byCat[a])
+    .map((k) => `
+      <div class="bar-row">
+        <span class="bl">${CATS[k].icon} ${CATS[k].label}</span>
+        <span class="bt"><span class="bf" style="width:${Math.round((byCat[k] / maxCat) * 100)}%;display:block"></span></span>
+        <span class="bn">${byCat[k]}</span>
+      </div>`).join("");
+
+  // history grouped by day
+  let history = "";
+  if (comps.length) {
+    const today = dateStr(), yest = dateStr(new Date(Date.now() - 86400000));
+    let lastDay = null;
+    for (const c of comps.slice(0, 200)) {
+      const d = new Date(c.ts);
+      const day = dateStr(d);
+      if (day !== lastDay) {
+        lastDay = day;
+        const label = day === today ? "TODAY" : day === yest ? "YESTERDAY"
+          : d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }).toUpperCase();
+        history += `<div class="h-day">${label}</div>`;
+      }
+      const cat = CATS[c.cat] || { icon: "❔" };
+      const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      history += `
+        <div class="h-item">
+          <span class="ico">${cat.icon}</span>
+          <div class="mid">
+            <div class="t">${esc(c.title)}</div>
+            <div class="s"><span class="rar-dot" style="background:${RARITY_COLORS[c.rarity]}"></span>${RARITY[c.rarity].name.toLowerCase()}${c.daily ? " · ☀️ daily" : ""}${c.mode === "long" ? " · long quest" : ""} · ${time}</div>
+          </div>
+          <span class="xp" style="color:${RARITY_COLORS[c.rarity]}">+${c.xp}</span>
+        </div>`;
+    }
+    if (comps.length > 200) history += `<div class="pool-note">…and ${comps.length - 200} more</div>`;
+  } else {
+    history = `
+      <div class="empty">
+        <div class="glyph">📜</div>
+        <h3>Your quest log is empty</h3>
+        <p>Every legend starts with a single roll. Go get your first quest.</p>
+      </div>`;
+  }
+
+  v.innerHTML = `
+    <div class="view-title">Quest Log</div>
+    <div class="view-sub">Your deeds, recorded for posterity${p.abandoned ? ` · abandoned: ${p.abandoned} (no judgment)` : ""}</div>
+    ${stats}
+    ${bars ? `<div class="section-label">BY CATEGORY</div><div class="bars">${bars}</div>` : ""}
+    <div class="section-label">HISTORY</div>
+    ${history}`;
+}
+
+/* ───────────────────────── trophies view ───────────────────────── */
+function renderTrophies() {
+  const v = $("#view-trophies");
+  const p = state.player;
+  const li = levelInfo(p.xp);
+  const unlockedCount = Object.keys(p.achievements).length;
+
+  const tiles = ACHIEVEMENTS.map((a) => {
+    const ts = p.achievements[a.id];
+    const when = ts ? new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : null;
+    return `
+      <div class="ach-tile ${ts ? "unlocked" : "locked"}">
+        <span class="ico">${a.icon}</span>
+        <div>
+          <div class="t">${a.name}</div>
+          <div class="d">${a.desc}</div>
+          ${when ? `<div class="when">Unlocked ${when}</div>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+
+  v.innerHTML = `
+    <div class="view-title">Trophies</div>
+    <div class="view-sub">${unlockedCount} of ${ACHIEVEMENTS.length} unlocked</div>
+    <div class="player-card">
+      <div class="avatar">${li.lvl}</div>
+      <div class="player-info">
+        <div class="player-title">${titleFor(li.lvl)}</div>
+        <div class="player-sub">Level ${li.lvl} · ${li.into.toLocaleString()} / ${li.need.toLocaleString()} XP · ${p.completions.length} quest${p.completions.length === 1 ? "" : "s"}</div>
+        <div class="xpbar"><div style="width:${Math.round((li.into / li.need) * 100)}%"></div></div>
+      </div>
+    </div>
+    <div class="ach-grid">${tiles}</div>`;
+}
+
+/* ───────────────────────── settings view ───────────────────────── */
+function renderSettings() {
+  const v = $("#view-settings");
+  const s = state.settings;
+  const customs = state.player.customs;
+
+  const customItems = customs.length
+    ? customs.map((c) => `
+        <div class="custom-item">
+          <span>${CATS[c.cat]?.icon || "❔"}</span>
+          <div class="mid">
+            <div class="t">${esc(c.title)}</div>
+            <div class="s">${RARITY[c.rarity].name.toLowerCase()} · ${c.long ? "long quest" : "side quest"} · ${fmtMins(c.mins)}</div>
+          </div>
+          <button class="del" data-del="${esc(c.id)}">Delete</button>
+        </div>`).join("")
+    : `<div style="font-size:12.5px;color:var(--text-faint)">No custom quests yet. Forge your own — they join the roll pool instantly.</div>`;
+
+  v.innerHTML = `
+    <div class="view-title">Settings</div>
+    <div class="view-sub">Tune the adventure</div>
+
+    <div class="settings-group">
+      <div class="srow">
+        <div class="info"><div class="t">Theme</div><div class="d">How the realm looks</div></div>
+        <div class="mini-seg" id="seg-theme">
+          <button data-v="dark" class="${s.theme === "dark" ? "active" : ""}">Dark</button>
+          <button data-v="light" class="${s.theme === "light" ? "active" : ""}">Light</button>
+          <button data-v="system" class="${s.theme === "system" ? "active" : ""}">Auto</button>
+        </div>
+      </div>
+      <div class="srow">
+        <div class="info"><div class="t">Sound effects</div><div class="d">Rolls, fanfares, tiny dopamine</div></div>
+        <label class="switch"><input type="checkbox" id="sw-sound" ${s.sound ? "checked" : ""}><span class="track"></span><span class="thumb"></span></label>
+      </div>
+      <div class="srow">
+        <div class="info"><div class="t">Animations</div><div class="d">Reduce motion if you prefer calm</div></div>
+        <div class="mini-seg" id="seg-motion">
+          <button data-v="auto" class="${s.motion === "auto" ? "active" : ""}">Full</button>
+          <button data-v="reduced" class="${s.motion === "reduced" ? "active" : ""}">Reduced</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="srow">
+        <div class="info"><div class="t">Custom quests</div><div class="d">Your own ideas, in the pool</div></div>
+        <button class="btn small primary" id="btn-add-custom">+ Add</button>
+      </div>
+      <div class="custom-list">${customItems}</div>
+    </div>
+
+    <div class="settings-group">
+      <details class="install-guide">
+        <summary>
+          <div class="info"><div class="t">📲 Install on your phone</div><div class="d">Home-screen app · works offline · auto-updates</div></div>
+          <span class="chev">▾</span>
+        </summary>
+        <div class="ig-body">
+          <b>iPhone / iPad</b>
+          <ol><li>Open this page in <b>Safari</b></li><li>Tap the <b>Share</b> button</li><li>Tap <b>Add to Home Screen</b></li></ol>
+          <b>Android</b>
+          <ol><li>Open this page in <b>Chrome</b></li><li>Menu <b>⋮</b> → <b>Add to Home screen</b> (or tap the install prompt)</li></ol>
+          <div class="ig-note">Once installed it opens full-screen like a real app, works with no internet, and picks up new versions automatically whenever you're online.</div>
+        </div>
+      </details>
+    </div>
+
+    <div class="settings-group">
+      <div class="srow">
+        <div class="info"><div class="t">Export save</div><div class="d">Download progress as a file</div></div>
+        <button class="btn small" id="btn-export">Export</button>
+      </div>
+      <div class="srow">
+        <div class="info"><div class="t">Import save</div><div class="d">Restore from an exported file</div></div>
+        <button class="btn small" id="btn-import">Import</button>
+        <input type="file" id="file-import" accept=".json,application/json" style="display:none">
+      </div>
+      <div class="srow">
+        <div class="info"><div class="t">Copy save</div><div class="d">Copy progress as text — handy on phones</div></div>
+        <button class="btn small" id="btn-copysave">Copy</button>
+      </div>
+      <div class="srow">
+        <div class="info"><div class="t">Paste save</div><div class="d">Restore from copied save text</div></div>
+        <button class="btn small" id="btn-pastesave">Paste</button>
+      </div>
+      <div class="srow">
+        <div class="info"><div class="t">Storage</div><div class="d" id="storage-status">Checking…</div></div>
+      </div>
+      <div class="srow danger">
+        <div class="info"><div class="t">Reset everything</div><div class="d">Erase all progress and settings</div></div>
+        <button class="btn small danger-ghost" id="btn-reset">Reset</button>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="about-box">
+        <b>SideQuest v${APP_VERSION}</b> — boredom's natural predator.<br>
+        ${(DB_SIDE.length + DB_LONG.length).toLocaleString()} quests built in (${DB_SIDE.length} side · ${DB_LONG.length} long) plus yours.<br>
+        Progress saves automatically in this browser — use <b>Export</b> for a backup.<br>
+        Tip: press <b>Space</b> on the Roll tab to roll. 🎲<br>
+        <button class="linklike" id="btn-whatsnew">See what's new in v${APP_VERSION} →</button>
+      </div>
+    </div>`;
+
+  // bind
+  $$("#seg-theme button").forEach((b) => b.addEventListener("click", () => {
+    s.theme = b.dataset.v; save(); applyTheme(); renderSettings(); sClick();
+  }));
+  $$("#seg-motion button").forEach((b) => b.addEventListener("click", () => {
+    s.motion = b.dataset.v; save(); applyMotion(); renderSettings(); sClick();
+  }));
+  $("#sw-sound").addEventListener("change", (e) => {
+    s.sound = e.target.checked; save();
+    if (s.sound) sComplete();
+  });
+  $("#btn-add-custom").addEventListener("click", openCustomQuestModal);
+  $$("[data-del]", v).forEach((b) => b.addEventListener("click", () => {
+    state.player.customs = state.player.customs.filter((c) => c.id !== b.dataset.del);
+    save(); renderSettings(); showToast("Custom quest deleted");
+  }));
+  $("#btn-export").addEventListener("click", exportSave);
+  $("#btn-import").addEventListener("click", () => $("#file-import").click());
+  $("#file-import").addEventListener("change", importSave);
+  $("#btn-copysave").addEventListener("click", copySave);
+  $("#btn-pastesave").addEventListener("click", openPasteImport);
+  $("#btn-reset").addEventListener("click", confirmReset);
+  $("#btn-whatsnew").addEventListener("click", openWhatsNew);
+  fillStorageStatus();
+}
+
+async function fillStorageStatus() {
+  let persisted = null, usage = null;
+  try { if (navigator.storage?.persisted) persisted = await navigator.storage.persisted(); } catch (e) {}
+  try { if (navigator.storage?.estimate) usage = (await navigator.storage.estimate()).usage; } catch (e) {}
+  const el = $("#storage-status");
+  if (!el) return; // user navigated away while we were checking
+  const back = state.player.lastBackupAt
+    ? new Date(state.player.lastBackupAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+    : "never";
+  let s = persisted === true ? "🛡️ Protected — browser won't auto-evict this save"
+        : persisted === false ? "Best-effort — export a backup now and then"
+        : "Saved in this browser";
+  if (usage) s += ` · ${Math.max(1, Math.round(usage / 1024))} KB`;
+  el.textContent = `${s} · last backup: ${back}`;
+}
+
+function openCustomQuestModal() {
+  openModal(`
+    <h3>Forge a custom quest</h3>
+    <p class="m-desc">It joins the roll pool alongside the built-in quests.</p>
+    <div class="field"><label>Title</label><input type="text" id="cq-title" maxlength="80" placeholder="The Great Sock Heist"></div>
+    <div class="field"><label>Description</label><textarea id="cq-desc" maxlength="280" placeholder="What must be done, adventurer?"></textarea></div>
+    <div class="field-row">
+      <div class="field"><label>Category</label>
+        <select id="cq-cat">${CAT_KEYS.map((k) => `<option value="${k}">${CATS[k].icon} ${CATS[k].label}</option>`).join("")}</select>
+      </div>
+      <div class="field"><label>Type</label>
+        <select id="cq-type"><option value="side">⚡ Side quest</option><option value="long">🗻 Long quest</option></select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Minutes (est.)</label><input type="number" id="cq-mins" min="5" max="480" value="20"></div>
+      <div class="field"><label>Rarity</label>
+        <select id="cq-rar">${RARITY.map((r, i) => `<option value="${i}" ${i === 1 ? "selected" : ""}>${r.name} · ${r.xp} XP</option>`).join("")}</select>
+      </div>
+    </div>
+    <div class="m-actions">
+      <button class="btn grow" id="cq-cancel">Cancel</button>
+      <button class="btn primary grow" id="cq-save">Add to pool</button>
+    </div>`);
+  $("#cq-cancel").addEventListener("click", closeModal);
+  $("#cq-save").addEventListener("click", () => {
+    const title = $("#cq-title").value.trim();
+    const desc = $("#cq-desc").value.trim();
+    const cat = $("#cq-cat").value;
+    const long = $("#cq-type").value === "long";
+    const mins = Math.min(480, Math.max(5, parseInt($("#cq-mins").value, 10) || 20));
+    const rarity = Math.min(4, Math.max(0, parseInt($("#cq-rar").value, 10) || 0));
+    if (!title) { showToast("A quest needs a title"); return; }
+    if (!desc) { showToast("A quest needs a description"); return; }
+    if (!CAT_KEYS.includes(cat)) return;
+    state.player.customs.push({
+      id: "cu-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      title, desc, cat, rarity, mins, long,
+    });
+    state.player.customsMade++;
+    save();
+    closeModal();
+    renderSettings();
+    checkAchievements();
+    showToast("✦ Quest forged and added to the pool!");
+  });
+}
+
+function recordBackup() {
+  state.player.lastBackupAt = Date.now();
+  state.player.backups++;
+  save();
+  checkAchievements();
+  if (currentTab === "settings") fillStorageStatus();
+}
+
+function exportSave() {
+  try {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `sidequest-save-${dateStr().replace(/-/g, "")}.json`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+    showToast("💾 Save exported");
+    recordBackup();
+  } catch (e) {
+    showToast("Export failed — browser blocked the download");
+  }
+}
+
+async function copyTextToClipboard(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (e2) { return false; }
+  }
+}
+
+async function copySave() {
+  if (!(await copyTextToClipboard(JSON.stringify(state)))) {
+    showToast("Couldn't reach the clipboard — use Export instead");
+    return;
+  }
+  showToast("📋 Save copied — paste it somewhere safe");
+  recordBackup();
+}
+
+function openPasteImport() {
+  openModal(`
+    <h3>Paste a save</h3>
+    <p class="m-desc">Paste the text from <b>Copy save</b> (or the contents of an exported file). Your current progress will be replaced.</p>
+    <div class="field"><textarea id="ps-text" placeholder='{"v":1,…}' style="min-height:120px;font-size:12px;font-family:monospace"></textarea></div>
+    <div class="m-actions">
+      <button class="btn grow" id="ps-cancel">Cancel</button>
+      <button class="btn primary grow" id="ps-go">Import</button>
+    </div>`);
+  $("#ps-cancel").addEventListener("click", closeModal);
+  $("#ps-go").addEventListener("click", () => {
+    try {
+      const data = JSON.parse($("#ps-text").value.trim());
+      if (!data || data.v !== 1 || typeof data.player !== "object") throw new Error("bad");
+      applyImportedData(data);
+    } catch (err) {
+      showToast("That doesn't look like a SideQuest save");
+    }
+  });
+}
+
+function applyImportedData(data) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (err) { memStore = JSON.stringify(data); }
+  state = loadState();
+  closeModal();
+  applyTheme(); applyMotion(); renderAll();
+  showToast("✅ Save imported — welcome back, adventurer");
+}
+
+function importSave(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || data.v !== 1 || typeof data.player !== "object") throw new Error("bad");
+      openModal(`
+        <h3>Import this save?</h3>
+        <p class="m-desc">Your current progress will be replaced by the imported file. This can't be undone.</p>
+        <div class="m-actions">
+          <button class="btn grow" id="im-no">Cancel</button>
+          <button class="btn primary grow" id="im-yes">Import</button>
+        </div>`);
+      $("#im-no").addEventListener("click", closeModal);
+      $("#im-yes").addEventListener("click", () => applyImportedData(data));
+    } catch (err) {
+      showToast("That file doesn't look like a SideQuest save");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
+
+function confirmReset() {
+  openModal(`
+    <h3>Reset everything?</h3>
+    <p class="m-desc">All XP, completions, streaks, trophies, custom quests, and settings will be erased. The void remembers nothing.</p>
+    <div class="m-actions">
+      <button class="btn grow" id="rs-no">Keep my legend</button>
+      <button class="btn danger-ghost" id="rs-yes">Erase it all</button>
+    </div>`);
+  $("#rs-no").addEventListener("click", closeModal);
+  $("#rs-yes").addEventListener("click", () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { memStore = null; }
+    state = defaults();
+    uiHome.phase = "idle"; uiHome.rolled = null;
+    closeModal();
+    applyTheme(); applyMotion(); renderAll();
+    showToast("A fresh page. Roll when ready.");
+  });
+}
+
+/* ───────────────────────── tabs / nav ───────────────────────── */
+let currentTab = "home";
+const RENDERERS = { home: renderHome, log: renderLog, trophies: renderTrophies, settings: renderSettings };
+
+function setTab(name) {
+  currentTab = name;
+  $$(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  $$(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${name}`));
+  RENDERERS[name]();
+  renderHeader();
+}
+
+function renderAll() {
+  renderHeader();
+  RENDERERS[currentTab]();
+}
+
+/* ───────────────────────── keyboard ───────────────────────── */
+document.addEventListener("keydown", (e) => {
+  if (e.repeat) return;
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea" || tag === "select") return;
+  if (e.key === "Escape" && modalOpen()) { closeModal(); return; }
+  if (modalOpen()) return;
+  if (currentTab !== "home" || state.active) return;
+  if (e.key === " " || e.key === "r" || e.key === "R") {
+    e.preventDefault();
+    if (uiHome.phase === "rolled") { state.player.rerolls++; save(); checkAchievements(); }
+    doRoll();
+  } else if (e.key === "Enter" && uiHome.phase === "rolled" && uiHome.rolled) {
+    e.preventDefault();
+    acceptQuest(uiHome.rolled);
+  }
+});
+
+/* ───────────────────────── what's new ───────────────────────── */
+function openWhatsNew() {
+  openModal(`
+    <div class="wn-head"><span class="wn-badge">v${APP_VERSION}</span><h3>What's new</h3></div>
+    <div class="wn-list">
+      ${WHATS_NEW.map(([ico, t, d]) => `<div class="wn-item"><span class="ico">${ico}</span><div><b>${t}</b><span>${d}</span></div></div>`).join("")}
+    </div>
+    <div class="m-actions">
+      <button class="btn primary grow" id="wn-ok">Let's roll</button>
+    </div>`);
+  $("#wn-ok").addEventListener("click", closeModal);
+}
+
+/* ───────────────────────── backup reminder ───────────────────────── */
+function maybeBackupNag() {
+  const p = state.player;
+  if (p.completions.length < 10) return;                              // not enough to lose yet
+  if (p.lastBackupAt && Date.now() - p.lastBackupAt < 14 * 86400000) return;
+  if (Date.now() - (p.lastBackupNag || 0) < 7 * 86400000) return;     // don't pester
+  p.lastBackupNag = Date.now();
+  save();
+  showToast("🛟 Adventurer's insurance: back up your save in Settings → Export");
+}
+
+/* ───────────────────────── init ───────────────────────── */
+$$(".tab-btn").forEach((b) => b.addEventListener("click", () => { setTab(b.dataset.tab); sClick(); }));
+applyTheme();
+applyMotion();
+renderAll();
+
+// stash a known-good copy of the save — loadState falls back to it if the main save corrupts
+try { localStorage.setItem(BAK_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+if (recoveredFromBackup) {
+  save(); // repair the main save right away
+  showToast("🛟 Main save was corrupted — restored from automatic backup");
+}
+
+// ask the browser not to evict our storage under pressure (best-effort, silent)
+try { navigator.storage?.persist?.().catch(() => {}); } catch (e) {}
+
+// offline support + auto-update when served over http(s); no-op for the single-file version
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+// version bookkeeping: returning players get the changelog, fresh installs skip it
+if (state.lastVersion !== APP_VERSION) {
+  const showChangelog = !isFreshInstall;
+  state.lastVersion = APP_VERSION;
+  save();
+  if (showChangelog) setTimeout(openWhatsNew, 450);
+}
+
+setTimeout(() => { if (!modalOpen()) maybeBackupNag(); }, 2800);
+
+/* debug / tinkering handle */
+window.SQ = {
+  get state() { return state; },
+  save, renderAll, checkAchievements,
+  quests: { side: DB_SIDE, long: DB_LONG },
+};
+
+</script>
+</body>
+</html>
